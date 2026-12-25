@@ -1,0 +1,321 @@
+<?php
+
+/**
+ * Sends one article to Apple News, or updates the copy there.
+ *
+ * @package krafty-sprouts/apple-news
+ * @since   next
+ * @license GPL-2.0-or-later
+ */
+
+declare(strict_types=1);
+
+namespace KraftySprouts\AppleNews\Sending;
+
+use KraftySprouts\AppleNews\Apple\Answer;
+use KraftySprouts\AppleNews\Apple\AppleAway;
+use KraftySprouts\AppleNews\Apple\AppleBusy;
+use KraftySprouts\AppleNews\Apple\AppleRefused;
+use KraftySprouts\AppleNews\Apple\Client;
+use KraftySprouts\AppleNews\Format\ArticleBuilder;
+use KraftySprouts\AppleNews\Format\Built;
+use KraftySprouts\AppleNews\Format\CannotBuild;
+use KraftySprouts\AppleNews\Format\Look;
+use KraftySprouts\AppleNews\Options;
+use KraftySprouts\AppleNews\Store\Article;
+use KraftySprouts\AppleNews\Store\Articles;
+use KraftySprouts\AppleNews\Store\Rules;
+use KraftySprouts\AppleNews\Store\Sections;
+use KraftySprouts\AppleNews\Store\State;
+use Teme\Contracts\Content\ItemBody;
+use Teme\Contracts\Content\ItemBodyReader;
+use Teme\Contracts\Content\ItemCardReader;
+use Teme\Contracts\Content\ReadRefused;
+
+/**
+ * Sends one article to Apple News, or updates the copy there. It holds the
+ * article's lock throughout, so no article is ever sent twice at once.
+ *
+ * @since next
+ */
+final readonly class Sender
+{
+    /**
+     * Takes what reads the article, what builds it and what sends it.
+     *
+     * @since next
+     */
+    public function __construct(
+        private Options $options,
+        private Client $apple,
+        private ArticleBuilder $builder,
+        private Facts $facts,
+        private Trouble $trouble,
+        private ItemBodyReader $bodies,
+        private ItemCardReader $cards,
+    ) {}
+
+    /**
+     * Sends the article, or says why not. What couldn't be sent is kept with
+     * its reason.
+     *
+     * @param  string  $personId  whose rights the article's categories are read with
+     * @param  bool  $byHand  whether a person asked for this article now
+     * @param  bool  $first  whether it was just published for the first time
+     *
+     * @throws Held while another job has the article
+     * @throws AppleBusy when Apple asks to wait
+     * @throws AppleAway when an update got no answer, which is safe to try again
+     *
+     * @since next
+     */
+    public function send(string $itemId, string $personId, bool $byHand = false, bool $first = false): Outcome
+    {
+        if (! $this->options->ready()) {
+            return new Outcome(false, __('Fill in the channel and its API key in the plugin’s settings first.'));
+        }
+
+        $lock = Articles::lock($itemId) ?? throw new Held;
+
+        try {
+            return $this->whileLocked($itemId, $personId, $byHand, $first);
+        } finally {
+            Articles::unlock($itemId, $lock);
+        }
+    }
+
+    private function whileLocked(string $itemId, string $personId, bool $byHand, bool $first): Outcome
+    {
+        $kept = Articles::get($itemId);
+
+        if ($kept?->creating === true) {
+            return $this->notSure($itemId);
+        }
+
+        try {
+            $body = $this->bodies->body($itemId);
+            $card = $this->cards->card($itemId);
+        } catch (ReadRefused) {
+            return new Outcome(false, __('Publish the article first, so that anyone can read it.'));
+        }
+
+        $live = $kept?->appleId !== null;
+        $choices = Choices::from($body->own);
+
+        if (! $this->options->covers($body->item->type)) {
+            return $this->never($itemId, $live, __('This content type isn’t sent to Apple News.'));
+        }
+
+        if (! $byHand && ! $this->goesByItself($kept, $choices, $first)) {
+            return new Outcome(true, __('Nothing to send.'));
+        }
+
+        Articles::change($itemId, ['title' => $body->item->title]);
+        $rules = Rules::all();
+        // With no rule and no excluded category, what it is filed under changes nothing.
+        $terms = $rules === [] && $this->options->excluded() === [] ? [] : $this->facts->terms($itemId, $body->revisionId, $personId);
+
+        if ($terms === null) {
+            return $this->refused($itemId, __('It has changes that aren’t published, so its published categories can’t be checked. Publish them, or discard them.'));
+        }
+
+        $decision = Decision::of($choices, $terms, $rules, $this->options, Sections::default());
+
+        if (! $decision->send) {
+            return $this->never($itemId, $live, $decision->why);
+        }
+
+        try {
+            $built = $this->builder->build($body, $card, Look::from($this->options->all()), $decision->ai);
+        } catch (CannotBuild $reason) {
+            return $this->refused($itemId, $reason->getMessage());
+        }
+
+        if ($built->leftOut !== [] && $this->options->holdsIncomplete()) {
+            return $this->refused($itemId, __('Part of it can’t be sent: :parts.', ['parts' => implode(', ', $built->leftOut)]));
+        }
+
+        return $this->hand($itemId, $kept, $body, $built, $decision);
+    }
+
+    /** Gives the finished article to Apple and keeps what it says. */
+    private function hand(string $itemId, ?Article $kept, ItemBody $body, Built $built, Decision $decision): Outcome
+    {
+        $checksum = hash('sha256', json_encode([$built->document, $decision->metadata], JSON_THROW_ON_ERROR));
+        $appleId = $kept?->appleId;
+
+        if ($appleId !== null && $kept->checksum === $checksum && in_array($kept->state, [State::Live, State::Processing], true)) {
+            return new Outcome(true, __('Apple News already has this version.'));
+        }
+
+        try {
+            $answer = $appleId === null
+                ? $this->create($itemId, $built->document, $decision->metadata)
+                : $this->update($appleId, $built->document, $decision->metadata);
+        } catch (AppleRefused $refused) {
+            if ($appleId !== null && $refused->reason === 'NOT_FOUND') {
+                return $this->goneAtApple($itemId);
+            }
+
+            // Kept before anyone is told, so a notice that fails can't lose it.
+            $outcome = $this->refused($itemId, $refused->getMessage());
+
+            if ($refused->aboutTheKey()) {
+                $this->trouble->key($itemId, $refused);
+            }
+
+            return $outcome;
+        } catch (AppleAway $away) {
+            if ($appleId === null) {
+                return $this->notSure($itemId);
+            }
+
+            Articles::change($itemId, ['reason' => $away->getMessage()]);
+
+            throw $away;
+        }
+
+        Articles::clearKeyRefused();
+        Articles::change($itemId, self::standing($answer) + [
+            'title' => $body->item->title,
+            'left_out' => $built->leftOut,
+            // An update Apple left out must not count as the version it has.
+            'checksum' => $answer->applied ? $checksum : null,
+            'was_sent' => true,
+            'removed_by_hand' => false,
+            'sent_at' => now(),
+        ]);
+
+        return new Outcome($answer->applied, $answer->applied ? __('Sent to Apple News.') : self::ownVersion());
+    }
+
+    /**
+     * What to keep of Apple's answer.
+     *
+     * @return array<string, mixed> by column
+     *
+     * @since next
+     */
+    public static function standing(Answer $answer): array
+    {
+        [$state, $reason] = match ($answer->state) {
+            'LIVE' => [State::Live, null],
+            'TAKEN_DOWN' => [State::TakenDown, __('Apple took it down. News Publisher may say why.')],
+            'FAILED_PROCESSING', 'FAILED_PROCESSING_UPDATE' => [State::Refused, __('Apple News couldn’t process it. News Publisher says why.')],
+            'DUPLICATE' => [State::Refused, __('Apple News says it is a copy of another article.')],
+            default => [State::Processing, null],
+        };
+
+        return [
+            'apple_id' => $answer->id,
+            'revision' => $answer->revision,
+            'address' => $answer->address,
+            'state' => $state,
+            'reason' => $answer->applied ? $reason : self::ownVersion(),
+        ];
+    }
+
+    /** Whether something that happened by itself may send this article. */
+    private function goesByItself(?Article $kept, Choices $choices, bool $first): bool
+    {
+        if ($kept?->appleId !== null) {
+            return match ($kept->state) {
+                State::TakenDown => false,
+                // It was meant to come down, and its article is public again.
+                State::StillThere => $this->options->sendsNew() || $this->options->sendsUpdates(),
+                default => $this->options->sendsUpdates(),
+            };
+        }
+
+        if ($kept?->removedByHand === true || $kept?->state === State::NotSure) {
+            return false;
+        }
+
+        // An old article someone fixed was never meant to go; one that was refused, or was on
+        // Apple News before, was.
+        $meant = $first || $kept?->wasSent === true || $kept?->state === State::Refused;
+
+        return $choices->always || ($meant && $this->options->sendsNew());
+    }
+
+    /**
+     * @param  array<string, mixed>  $document
+     * @param  array<string, mixed>  $metadata
+     */
+    private function create(string $itemId, array $document, array $metadata): Answer
+    {
+        // Noted before it leaves: if this run is cut off here, the next one knows not to create again.
+        Articles::change($itemId, ['creating_at' => now()]);
+
+        try {
+            $answer = $this->apple->create($document, $metadata);
+        } catch (AppleRefused|AppleBusy $no) {
+            Articles::change($itemId, ['creating_at' => null]);
+
+            throw $no;
+        }
+
+        // With its ID in the same write, so there is never a moment with neither.
+        Articles::change($itemId, ['creating_at' => null, 'apple_id' => $answer->id]);
+
+        return $answer;
+    }
+
+    /**
+     * @param  array<string, mixed>  $document
+     * @param  array<string, mixed>  $metadata
+     */
+    private function update(string $appleId, array $document, array $metadata): Answer
+    {
+        $revision = $this->apple->read($appleId)->revision;
+
+        try {
+            return $this->apple->update($appleId, $revision, $document, $metadata);
+        } catch (AppleRefused $refused) {
+            if ($refused->reason !== 'WRONG_REVISION') {
+                throw $refused;
+            }
+        }
+
+        // Someone changed it at Apple in between. Once more with the newest, and then it is refused.
+        return $this->apple->update($appleId, $this->apple->read($appleId)->revision, $document, $metadata);
+    }
+
+    private function notSure(string $itemId): Outcome
+    {
+        $words = __('Apple News didn’t answer, so it may or may not have the article. Look in News Publisher before you send it again: a second send could make a second copy.');
+        Articles::change($itemId, ['creating_at' => null, 'state' => State::NotSure, 'reason' => $words]);
+
+        return new Outcome(false, $words);
+    }
+
+    private function refused(string $itemId, string $why): Outcome
+    {
+        Articles::change($itemId, ['state' => State::Refused, 'reason' => $why]);
+
+        return new Outcome(false, $why);
+    }
+
+    /** It says never. A copy already there is left for a person to remove. */
+    private function never(string $itemId, bool $live, string $why): Outcome
+    {
+        if ($live) {
+            Articles::change($itemId, ['state' => State::NotUpdated, 'reason' => $why]);
+        }
+
+        return new Outcome(false, $why);
+    }
+
+    private function goneAtApple(string $itemId): Outcome
+    {
+        $words = __('It was deleted in News Publisher. Send it again to put it back.');
+        Articles::change($itemId, Articles::GONE + ['state' => State::Removed, 'reason' => $words, 'removed_by_hand' => true]);
+
+        return new Outcome(false, $words);
+    }
+
+    private static function ownVersion(): string
+    {
+        return __('Apple News keeps its own version of this article and left the update out.');
+    }
+}

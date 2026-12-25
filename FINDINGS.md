@@ -71,3 +71,10 @@ Links are stored by ID, and only an item's address can be read.
 
 - Issue: temecms/teme#1771
 - Until it's fixed: such a link is sent as its words.
+
+## 11. The testing kit can't send a plugin's notices in the test that enables it
+
+Teme's list of notice kinds is built before the plugin is enabled. A real site isn't affected.
+
+- Issue: temecms/teme#1772
+- Until it's fixed: the tests that need notices start a fresh request after enabling, in `tests/Support/Told.php`.

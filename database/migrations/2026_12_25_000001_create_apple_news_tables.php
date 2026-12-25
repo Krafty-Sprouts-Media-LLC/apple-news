@@ -34,6 +34,8 @@ return new class extends Migration
             $table->boolean('removed_by_hand')->default(false);
             // Set just before a create leaves, and cleared by its answer.
             $table->timestampTz('creating_at')->nullable();
+            // Apple refused the key when this one was sent; people are told once, not for each article.
+            $table->boolean('key_refused')->default(false);
             $table->string('lock_token', 32)->nullable();
             $table->timestampTz('locked_until')->nullable();
             $table->timestampTz('sent_at')->nullable();

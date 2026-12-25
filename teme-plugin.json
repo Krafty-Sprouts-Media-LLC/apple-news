@@ -15,7 +15,8 @@
     "capabilities": [
         "content.read",
         "http",
-        "jobs"
+        "jobs",
+        "notices.send"
     ],
     "hosts": [
         "news-api.apple.com"
@@ -32,7 +33,7 @@
             {
                 "id": "channel",
                 "label": "Your channel",
-                "description": "From News Publisher, under your channel’s settings: the channel ID, and an API key with its secret."
+                "description": "As the channel’s administrator, open News Publisher at icloud.com, then Settings, Apple News API, and click Get an API Key. Apple shows all three."
             },
             {
                 "id": "when",
@@ -50,7 +51,7 @@
                 "section": "channel",
                 "type": "text",
                 "label": "Channel ID",
-                "description": "The long ID of your Apple News channel.",
+                "description": "Also shown later under Settings, Apple News API.",
                 "maxLength": 100,
                 "default": ""
             },
@@ -59,7 +60,7 @@
                 "section": "channel",
                 "type": "text",
                 "label": "API key ID",
-                "description": "The ID of the key, not its secret.",
+                "description": "Also shown later under Settings, Apple News API.",
                 "maxLength": 100,
                 "default": ""
             },
@@ -68,7 +69,7 @@
                 "section": "channel",
                 "type": "secret",
                 "label": "API key secret",
-                "description": "Apple shows it once, when the key is made."
+                "description": "Apple shows it only once. If you lost it, click the API Key link there and then Replace API Key. Saving checks the connection."
             },
             {
                 "key": "types",
@@ -243,7 +244,497 @@
                 "maxLength": 300,
                 "default": ""
             }
-        ]
+        ],
+        "notices": [
+            {
+                "id": "wrong_key",
+                "label": "Email me when Apple News refuses the API key",
+                "audience": "plugins.manage",
+                "channels": [
+                    "inbox",
+                    "mail"
+                ],
+                "defaults": [
+                    "inbox"
+                ]
+            },
+            {
+                "id": "still_there",
+                "label": "Email me when an article can’t be removed from Apple News",
+                "audience": "manage",
+                "channels": [
+                    "inbox",
+                    "mail"
+                ],
+                "defaults": [
+                    "inbox"
+                ]
+            }
+        ],
+        "actions": [
+            {
+                "id": "check-connection",
+                "label": "Check connection",
+                "description": "Asks Apple News for the channel’s name and its sections.",
+                "job": "check-connection"
+            },
+            {
+                "id": "send-existing",
+                "label": "Send existing articles",
+                "description": "Sends every published article of the chosen types that was never sent.",
+                "confirm": "Send every published article that isn’t on Apple News yet? It runs in the background.",
+                "job": "send-existing"
+            },
+            {
+                "id": "remove-row",
+                "label": "Remove from Apple News",
+                "row": true,
+                "confirm": "Remove this article from Apple News? It stays published on your site.",
+                "job": "remove-now"
+            }
+        ],
+        "permissions": [
+            {
+                "id": "publish",
+                "label": "Publish to Apple News",
+                "description": "Send, update and remove the articles they may edit.",
+                "roles": [
+                    "editor",
+                    "author"
+                ]
+            },
+            {
+                "id": "manage",
+                "label": "Manage Apple News",
+                "description": "See every article on Apple News, remove any of them, and change the rules.",
+                "roles": [
+                    "editor"
+                ]
+            }
+        ],
+        "columns": [
+            {
+                "id": "standing",
+                "label": "Apple News",
+                "kind": "badge",
+                "width": "medium",
+                "types": [
+                    "post",
+                    "page"
+                ]
+            }
+        ],
+        "listActions": [
+            {
+                "id": "send-chosen",
+                "label": "Send to Apple News",
+                "row": true,
+                "bulk": true,
+                "confirm": "Send these articles to Apple News now?",
+                "job": "send-chosen"
+            }
+        ],
+        "editorPanels": [
+            {
+                "id": "status",
+                "label": "Apple News",
+                "description": "Where this article stands on Apple News.",
+                "icon": "send",
+                "types": [
+                    "post",
+                    "page"
+                ],
+                "permission": "publish",
+                "actions": [
+                    {
+                        "id": "send",
+                        "label": "Send now",
+                        "job": "send-now"
+                    },
+                    {
+                        "id": "check",
+                        "label": "Check status",
+                        "job": "check-now"
+                    },
+                    {
+                        "id": "remove",
+                        "label": "Remove",
+                        "job": "remove-now",
+                        "confirm": "Remove this article from Apple News? It stays published on your site."
+                    }
+                ]
+            }
+        ],
+        "searchSection": {
+            "label": "Apple News",
+            "description": "These count once the article is published or updated.",
+            "types": [
+                "*"
+            ],
+            "placement": "side",
+            "fields": [
+                {
+                    "key": "send",
+                    "type": "select",
+                    "label": "Send to Apple News",
+                    "description": "Leave empty to follow the plugin’s settings and rules.",
+                    "options": {
+                        "always": "Always",
+                        "never": "Never"
+                    },
+                    "summary": true
+                },
+                {
+                    "key": "audience",
+                    "type": "select",
+                    "label": "Audience",
+                    "options": {
+                        "KIDS": "Kids",
+                        "GENERAL": "General",
+                        "MATURE": "Mature"
+                    }
+                },
+                {
+                    "key": "is_sponsored",
+                    "type": "boolean",
+                    "label": "Sponsored",
+                    "description": "Marks it as paid for by a sponsor."
+                },
+                {
+                    "key": "is_ai",
+                    "type": "boolean",
+                    "label": "Made with AI",
+                    "description": "Tells readers so."
+                },
+                {
+                    "key": "is_hidden",
+                    "type": "boolean",
+                    "label": "Hidden from feeds",
+                    "description": "Only people with its link can open it."
+                },
+                {
+                    "key": "is_preview",
+                    "type": "boolean",
+                    "label": "Preview only",
+                    "description": "Only your channel’s own people see it. Needed until Apple approves the channel."
+                }
+            ]
+        },
+        "area": {
+            "label": "Apple News",
+            "description": "Your articles on Apple News, and the rules for what goes where.",
+            "permission": "manage",
+            "menu": "content",
+            "icon": "send",
+            "pages": [
+                {
+                    "id": "articles",
+                    "label": "Articles",
+                    "blocks": [
+                        {
+                            "type": "figures",
+                            "id": "standing",
+                            "items": [
+                                {
+                                    "id": "live",
+                                    "label": "Live",
+                                    "format": "number"
+                                },
+                                {
+                                    "id": "processing",
+                                    "label": "Processing",
+                                    "format": "number"
+                                },
+                                {
+                                    "id": "attention",
+                                    "label": "Need attention",
+                                    "format": "number"
+                                }
+                            ]
+                        },
+                        {
+                            "type": "table",
+                            "id": "articles",
+                            "record": "articles",
+                            "columns": [
+                                {
+                                    "id": "title",
+                                    "label": "Article",
+                                    "kind": "text"
+                                },
+                                {
+                                    "id": "state",
+                                    "label": "State",
+                                    "kind": "badge"
+                                },
+                                {
+                                    "id": "why",
+                                    "label": "Why",
+                                    "kind": "text"
+                                },
+                                {
+                                    "id": "address",
+                                    "label": "On Apple News",
+                                    "kind": "link"
+                                }
+                            ],
+                            "search": true,
+                            "add": false,
+                            "perPage": 25,
+                            "filters": [
+                                {
+                                    "id": "state",
+                                    "label": "State",
+                                    "options": {
+                                        "live": "Live",
+                                        "processing": "Processing",
+                                        "refused": "Not sent",
+                                        "not-sure": "Not sure",
+                                        "still-there": "Still on Apple News",
+                                        "not-updated": "Live, not updated",
+                                        "taken-down": "Taken down by Apple",
+                                        "removed": "Removed"
+                                    }
+                                }
+                            ],
+                            "rowActions": [
+                                "edit",
+                                "remove-row"
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "id": "rules",
+                    "label": "Rules",
+                    "blocks": [
+                        {
+                            "type": "notice",
+                            "id": "how",
+                            "text": "A rule covers articles in any of its categories or tags. Articles no rule covers go to your channel’s own default section.",
+                            "tone": "neutral"
+                        },
+                        {
+                            "type": "table",
+                            "id": "rules",
+                            "record": "rules",
+                            "columns": [
+                                {
+                                    "id": "for",
+                                    "label": "Articles in",
+                                    "kind": "text"
+                                },
+                                {
+                                    "id": "does",
+                                    "label": "Get",
+                                    "kind": "text"
+                                },
+                                {
+                                    "id": "position",
+                                    "label": "Order",
+                                    "kind": "number"
+                                }
+                            ],
+                            "perPage": 50,
+                            "rowActions": [
+                                "edit",
+                                "delete"
+                            ]
+                        }
+                    ]
+                }
+            ],
+            "records": [
+                {
+                    "id": "articles",
+                    "label": "Article",
+                    "plural": "Articles",
+                    "titleField": "title",
+                    "readOnly": true,
+                    "item": true,
+                    "sections": [
+                        {
+                            "id": "standing",
+                            "label": "On Apple News",
+                            "fields": [
+                                {
+                                    "key": "title",
+                                    "type": "text",
+                                    "label": "Article"
+                                },
+                                {
+                                    "key": "state",
+                                    "type": "text",
+                                    "label": "State"
+                                },
+                                {
+                                    "key": "why",
+                                    "type": "text",
+                                    "label": "Why"
+                                },
+                                {
+                                    "key": "address",
+                                    "type": "text",
+                                    "label": "Address"
+                                },
+                                {
+                                    "key": "left_out",
+                                    "type": "textarea",
+                                    "label": "Left out"
+                                },
+                                {
+                                    "key": "sent",
+                                    "type": "text",
+                                    "label": "Last sent"
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
+                    "id": "rules",
+                    "label": "Rule",
+                    "plural": "Rules",
+                    "titleField": "position",
+                    "sections": [
+                        {
+                            "id": "which",
+                            "label": "Which articles",
+                            "fields": [
+                                {
+                                    "key": "categories",
+                                    "type": "terms",
+                                    "taxonomy": "category",
+                                    "storeAs": "slug",
+                                    "label": "Categories"
+                                },
+                                {
+                                    "key": "tags",
+                                    "type": "terms",
+                                    "taxonomy": "tag",
+                                    "storeAs": "slug",
+                                    "label": "Tags"
+                                },
+                                {
+                                    "key": "position",
+                                    "type": "number",
+                                    "label": "Order",
+                                    "description": "Lower goes first. For Sponsored and Made with AI, the first rule that says decides.",
+                                    "min": 0,
+                                    "max": 9999,
+                                    "default": 10
+                                }
+                            ]
+                        },
+                        {
+                            "id": "what",
+                            "label": "What they get",
+                            "fields": [
+                                {
+                                    "key": "section",
+                                    "type": "select",
+                                    "choices": "plugin",
+                                    "label": "Section",
+                                    "description": "Sections of every rule that covers an article are used together."
+                                },
+                                {
+                                    "key": "sponsored",
+                                    "type": "select",
+                                    "label": "Sponsored",
+                                    "description": "Whether they are marked as paid for by a sponsor.",
+                                    "default": "unset",
+                                    "options": {
+                                        "unset": "Not decided here",
+                                        "yes": "Yes",
+                                        "no": "No"
+                                    }
+                                },
+                                {
+                                    "key": "ai",
+                                    "type": "select",
+                                    "label": "Made with AI",
+                                    "description": "Whether readers are told so.",
+                                    "default": "unset",
+                                    "options": {
+                                        "unset": "Not decided here",
+                                        "yes": "Yes",
+                                        "no": "No"
+                                    }
+                                },
+                                {
+                                    "key": "never",
+                                    "type": "boolean",
+                                    "label": "Never send them",
+                                    "description": "An article can still say Always for itself.",
+                                    "default": false
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        }
     },
-    "workerSafe": true
+    "workerSafe": true,
+    "hooks": [
+        "ContentPublished",
+        "ContentRestored",
+        "ContentVisibilityChanged",
+        "TermAssigned",
+        "ContentUnpublished",
+        "ContentTrashed",
+        "ContentDeleted",
+        "SettingsChanged"
+    ],
+    "jobs": [
+        {
+            "key": "send-article",
+            "label": "Send an article to Apple News"
+        },
+        {
+            "key": "send-now",
+            "label": "Send to Apple News now",
+            "tries": 1
+        },
+        {
+            "key": "send-existing",
+            "label": "Send existing articles to Apple News",
+            "tries": 1
+        },
+        {
+            "key": "check-states",
+            "label": "Ask Apple News about articles it is processing",
+            "tries": 1
+        },
+        {
+            "key": "check-connection",
+            "label": "Check the connection to Apple News",
+            "tries": 1
+        },
+        {
+            "key": "remove-article",
+            "label": "Remove an article from Apple News"
+        },
+        {
+            "key": "remove-now",
+            "label": "Remove from Apple News now",
+            "tries": 1
+        },
+        {
+            "key": "check-now",
+            "label": "Ask Apple News about an article",
+            "tries": 1
+        },
+        {
+            "key": "send-chosen",
+            "label": "Send chosen articles to Apple News",
+            "tries": 1
+        }
+    ],
+    "schedules": [
+        {
+            "job": "check-states",
+            "every": "five-minutes"
+        }
+    ]
 }

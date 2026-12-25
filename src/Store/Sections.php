@@ -52,4 +52,14 @@ final class Sections
     {
         return DB::table(self::TABLE)->orderByDesc('is_default')->orderBy('name')->pluck('name', 'id')->all();
     }
+
+    /**
+     * The ID of the channel's own default section, or null until it is known.
+     *
+     * @since next
+     */
+    public static function default(): ?string
+    {
+        return DB::table(self::TABLE)->where('is_default', true)->value('id');
+    }
 }

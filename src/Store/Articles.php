@@ -27,6 +27,9 @@ final class Articles
 {
     private const string TABLE = 'apple_news_articles';
 
+    /** What to keep once Apple has no copy any more. @since next */
+    public const array GONE = ['apple_id' => null, 'revision' => null, 'address' => null, 'checksum' => null, 'left_out' => []];
+
     /**
      * What is kept about an article, or null when nothing is.
      *
@@ -111,6 +114,26 @@ final class Articles
     {
         DB::table(self::TABLE)->where('item_id', $itemId)->where('lock_token', $token)
             ->update(['lock_token' => null, 'locked_until' => null]);
+    }
+
+    /**
+     * Whether Apple refused the key, and no request has worked since.
+     *
+     * @since next
+     */
+    public static function keyRefused(): bool
+    {
+        return DB::table(self::TABLE)->where('key_refused', true)->exists();
+    }
+
+    /**
+     * A request worked, so the key is right.
+     *
+     * @since next
+     */
+    public static function clearKeyRefused(): void
+    {
+        DB::table(self::TABLE)->where('key_refused', true)->update(['key_refused' => false]);
     }
 
     /**
