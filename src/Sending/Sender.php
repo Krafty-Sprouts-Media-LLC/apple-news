@@ -26,6 +26,7 @@ use KraftySprouts\AppleNews\Format\Look;
 use KraftySprouts\AppleNews\Options;
 use KraftySprouts\AppleNews\Store\Article;
 use KraftySprouts\AppleNews\Store\Articles;
+use KraftySprouts\AppleNews\Store\Connection;
 use KraftySprouts\AppleNews\Store\Rules;
 use KraftySprouts\AppleNews\Store\Sections;
 use KraftySprouts\AppleNews\Store\State;
@@ -62,8 +63,6 @@ final readonly class Sender
      * its reason.
      *
      * @param  string  $personId  whose rights the article's categories are read with
-     * @param  bool  $byHand  whether a person asked for this article now
-     * @param  bool  $first  whether it was just published for the first time
      *
      * @throws Held while another job has the article
      * @throws AppleBusy when Apple asks to wait
@@ -71,7 +70,7 @@ final readonly class Sender
      *
      * @since next
      */
-    public function send(string $itemId, string $personId, bool $byHand = false, bool $first = false): Outcome
+    public function send(string $itemId, string $personId, Why $why = Why::Changed): Outcome
     {
         if (! $this->options->ready()) {
             return new Outcome(false, __('Fill in the channel and its API key in the plugin’s settings first.'));
@@ -80,13 +79,13 @@ final readonly class Sender
         $lock = Articles::lock($itemId) ?? throw new Held;
 
         try {
-            return $this->whileLocked($itemId, $personId, $byHand, $first);
+            return $this->whileLocked($itemId, $personId, $why);
         } finally {
             Articles::unlock($itemId, $lock);
         }
     }
 
-    private function whileLocked(string $itemId, string $personId, bool $byHand, bool $first): Outcome
+    private function whileLocked(string $itemId, string $personId, Why $why): Outcome
     {
         $kept = Articles::get($itemId);
 
@@ -94,11 +93,17 @@ final readonly class Sender
             return $this->notSure($itemId);
         }
 
+        // Only a person who knows that may risk a second copy: a click made before it was known, or a
+        // tick in a list, isn't that.
+        if ($kept?->state === State::NotSure && $why !== Why::Again) {
+            return new Outcome(! $why->byHand(), self::unsure());
+        }
+
         try {
             $body = $this->bodies->body($itemId);
             $card = $this->cards->card($itemId);
         } catch (ReadRefused) {
-            return new Outcome(false, __('Publish the article first, so that anyone can read it.'));
+            return $this->unreadable($itemId, $why);
         }
 
         $live = $kept?->appleId !== null;
@@ -108,7 +113,7 @@ final readonly class Sender
             return $this->never($itemId, $live, __('This content type isn’t sent to Apple News.'));
         }
 
-        if (! $byHand && ! $this->goesByItself($kept, $choices, $first)) {
+        if (! $why->byHand() && ! $this->goesByItself($kept, $choices, $why)) {
             return new Outcome(true, __('Nothing to send.'));
         }
 
@@ -118,6 +123,11 @@ final readonly class Sender
         $terms = $rules === [] && $this->options->excluded() === [] ? [] : $this->facts->terms($itemId, $body->revisionId, $personId);
 
         if ($terms === null) {
+            // A draft's tags changed, and the published article is as it was. Publishing the draft sends it.
+            if ($live && $why === Why::Filed) {
+                return new Outcome(true, __('Nothing to send until its changes are published.'));
+            }
+
             return $this->refused($itemId, __('It has changes that aren’t published, so its published categories can’t be checked. Publish them, or discard them.'));
         }
 
@@ -155,6 +165,8 @@ final readonly class Sender
                 ? $this->create($itemId, $built->document, $decision->metadata)
                 : $this->update($appleId, $built->document, $decision->metadata);
         } catch (ReadRefused) {
+            Articles::change($itemId, ['meant' => true]);
+
             return new Outcome(false, __('The article was taken down before it was sent.'));
         } catch (AppleRefused $refused) {
             if ($appleId !== null && $refused->reason === 'NOT_FOUND') {
@@ -165,7 +177,7 @@ final readonly class Sender
             $outcome = $this->refused($itemId, $refused->getMessage());
 
             if ($refused->aboutTheKey()) {
-                $this->trouble->key($itemId, $refused);
+                $this->trouble->key($refused);
             }
 
             return $outcome;
@@ -179,7 +191,7 @@ final readonly class Sender
             throw $away;
         }
 
-        Articles::clearKeyRefused();
+        Connection::works();
         Articles::change($itemId, self::standing($answer) + [
             'title' => $body->item->title,
             'left_out' => $built->leftOut,
@@ -220,8 +232,12 @@ final readonly class Sender
     }
 
     /** Whether something that happened by itself may send this article. */
-    private function goesByItself(?Article $kept, Choices $choices, bool $first): bool
+    private function goesByItself(?Article $kept, Choices $choices, Why $why): bool
     {
+        if ($kept?->removedByHand === true) {
+            return false;
+        }
+
         if ($kept?->appleId !== null) {
             return match ($kept->state) {
                 State::TakenDown => false,
@@ -231,13 +247,14 @@ final readonly class Sender
             };
         }
 
-        if ($kept?->removedByHand === true || $kept?->state === State::NotSure) {
-            return false;
+        // Someone asked for all of them, whatever the switch for new ones says.
+        if ($why === Why::Everything) {
+            return true;
         }
 
         // An old article someone fixed was never meant to go; one that was refused, or was on
         // Apple News before, was.
-        $meant = $first || $kept?->wasSent === true || $kept?->state === State::Refused;
+        $meant = $why === Why::First || $kept?->meant === true || $kept?->wasSent === true || $kept?->state === State::Refused;
 
         return $choices->always || ($meant && $this->options->sendsNew());
     }
@@ -295,10 +312,31 @@ final readonly class Sender
 
     private function notSure(string $itemId): Outcome
     {
-        $words = __('Apple News didn’t answer, so it may or may not have the article. Look in News Publisher before you send it again: a second send could make a second copy.');
-        Articles::change($itemId, ['creating_at' => null, 'state' => State::NotSure, 'reason' => $words]);
+        Articles::change($itemId, ['creating_at' => null, 'state' => State::NotSure, 'reason' => self::unsure()]);
 
-        return new Outcome(false, $words);
+        return new Outcome(false, self::unsure());
+    }
+
+    private static function unsure(): string
+    {
+        return __('Apple News didn’t answer, so it may have the article already. Look in News Publisher. If it isn’t there, tick the box under Send now and send it again.');
+    }
+
+    /** It can't be read as published: it isn't public, or it is too large. */
+    private function unreadable(string $itemId, Why $why): Outcome
+    {
+        try {
+            $this->cards->card($itemId);
+        } catch (ReadRefused) {
+            // It was to go and isn't public yet, so it goes when it is.
+            if ($why === Why::First || $why === Why::Everything) {
+                Articles::change($itemId, ['meant' => true]);
+            }
+
+            return new Outcome(false, __('Publish the article first, so that anyone can read it.'));
+        }
+
+        return $this->refused($itemId, __('The article is too large to send.'));
     }
 
     private function refused(string $itemId, string $why): Outcome

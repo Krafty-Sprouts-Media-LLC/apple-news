@@ -29,6 +29,8 @@ final readonly class Article
      *
      * @param  list<string>  $leftOut  what couldn't be sent, in words
      * @param  bool  $wasSent  whether it was ever on Apple News
+     * @param  bool  $removedByHand  whether a person asked for it to come off, here or at Apple
+     * @param  bool  $meant  whether it was to be sent, and wasn't public yet
      * @param  bool  $creating  whether a create left and its answer was never recorded
      *
      * @since next
@@ -45,6 +47,7 @@ final readonly class Article
         public ?string $checksum,
         public bool $wasSent,
         public bool $removedByHand,
+        public bool $meant,
         public bool $creating,
         public ?DateTimeImmutable $sentAt,
     ) {}

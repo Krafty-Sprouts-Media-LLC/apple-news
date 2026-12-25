@@ -14,9 +14,10 @@ declare(strict_types=1);
 
 namespace KraftySprouts\AppleNews\Jobs;
 
+use KraftySprouts\AppleNews\Apple\AppleRefused;
 use KraftySprouts\AppleNews\Apple\Client;
 use KraftySprouts\AppleNews\Options;
-use KraftySprouts\AppleNews\Store\Articles;
+use KraftySprouts\AppleNews\Store\Connection;
 use KraftySprouts\AppleNews\Store\Sections;
 use RuntimeException;
 use Teme\Contracts\Jobs\JobContext;
@@ -43,14 +44,26 @@ final readonly class CheckConnection implements JobHandler
      */
     public function handle(JobContext $context): void
     {
+        // Counts as started: see SendArticle.
+        $context->progress(0, 1);
+
         if (! $this->options->ready()) {
             throw new RuntimeException(__('Fill in the channel and its API key in the plugin’s settings first.'));
         }
 
-        $name = $this->apple->channelName();
-        $sections = $this->apple->sections();
+        try {
+            $name = $this->apple->channelName();
+            $sections = $this->apple->sections();
+        } catch (AppleRefused $refused) {
+            $why = $refused->reason === 'NOT_FOUND' ? AppleRefused::because('NO_CHANNEL', $refused->status) : $refused;
+            // Kept, so the banner stays until it works.
+            Connection::refuse($why->getMessage());
+
+            throw new RuntimeException($why->getMessage());
+        }
+
         Sections::replace($sections);
-        Articles::clearKeyRefused();
+        Connection::works();
 
         $context->summary(__('Connected to :channel, with :count sections.', ['channel' => $name, 'count' => count($sections)]));
     }

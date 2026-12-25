@@ -32,6 +32,6 @@ final class AppleBusy extends RuntimeException
      */
     public function __construct(public readonly int $seconds)
     {
-        parent::__construct(__('Apple News is busy. It will be tried again.'));
+        parent::__construct(__('Apple News is busy. Try again in a few minutes.'));
     }
 }

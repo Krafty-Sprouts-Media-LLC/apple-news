@@ -16,6 +16,7 @@ namespace KraftySprouts\AppleNews\Jobs;
 
 use KraftySprouts\AppleNews\Apple\AppleBusy;
 use KraftySprouts\AppleNews\Sending\Sender;
+use KraftySprouts\AppleNews\Sending\Why;
 use RuntimeException;
 use Teme\Contracts\Jobs\JobContext;
 use Teme\Contracts\Jobs\JobHandler;
@@ -48,14 +49,24 @@ final readonly class SendArticle implements JobHandler
      */
     public function handle(JobContext $context): void
     {
+        // Teme gap: temecms/teme#1775
+        // Until a job reports progress Teme counts it as waiting, and drops a new one with its key: a
+        // change made while this runs would never be sent. Once Teme marks a run as started itself,
+        // this line and the same one in the other jobs can go.
+        $context->progress(0, 1);
+
         $payload = $context->payload();
         $itemId = (string) ($payload['itemId'] ?? '');
-        $byHand = $this->now || ($payload['byHand'] ?? false) === true;
-        $first = ($payload['first'] ?? false) === true;
+        $why = match (true) {
+            // The box in the panel, ticked by someone who has looked in News Publisher.
+            $this->now && filter_var($payload['values']['again'] ?? false, FILTER_VALIDATE_BOOLEAN) => Why::Again,
+            $this->now => Why::Hand,
+            default => Why::tryFrom((string) ($payload['why'] ?? '')) ?? Why::Changed,
+        };
         $waits = (int) ($payload['waits'] ?? 0);
 
         try {
-            $outcome = $this->sender->send($itemId, $context->personId(), $byHand, $first);
+            $outcome = $this->sender->send($itemId, $context->personId(), $why);
         } catch (AppleBusy $busy) {
             if ($waits >= self::MOST_WAITS) {
                 throw $busy;
@@ -63,10 +74,10 @@ final readonly class SendArticle implements JobHandler
 
             $this->jobs->queue(
                 'send-article',
-                ['itemId' => $itemId, 'byHand' => $byHand, 'first' => $first, 'waits' => $waits + 1],
+                ['itemId' => $itemId, 'why' => $why->value, 'waits' => $waits + 1],
                 options: new QueueOptions($busy->seconds, 'later:'.$itemId),
             );
-            $context->summary($busy->getMessage());
+            $context->summary(__('Apple News is busy, so it will be sent later.'));
 
             return;
         }

@@ -23,6 +23,7 @@ use Teme\Contracts\Content\ItemCard;
 use Teme\Contracts\Content\ItemCardReader;
 use Teme\Contracts\Content\ItemRef;
 use Teme\Contracts\Content\ReadRefused;
+use Teme\Contracts\Site\SiteInfo;
 use Teme\Testing\TemeTestCase;
 
 require_once __DIR__.'/Support/Doc.php';
@@ -38,7 +39,7 @@ beforeEach(function (): void {
     $cards->shouldReceive('card')->with(DRAFT_ITEM)->andThrow(new ReadRefused('Not public.'));
 
     $this->leftOut = new LeftOut;
-    $this->turn = fn (array $blocks, ?MediaAddresses $media = null): array => (new Blocks(new LinkAddresses($cards), $media ?? new MediaNotYet))->components($blocks, $this->leftOut);
+    $this->turn = fn (array $blocks, ?MediaAddresses $media = null): array => (new Blocks(new LinkAddresses($cards, Mockery::mock(SiteInfo::class, ['address' => 'https://example.com'])), $media ?? new MediaNotYet))->components($blocks, $this->leftOut);
     $this->media = new class implements MediaAddresses
     {
         public function image(string $mediaId): array
@@ -80,6 +81,8 @@ it('keeps only links a reader can follow, and the words of the rest', function (
     'outside' => ['https://example.org/?a=1&b=2', 'https://example.org/?a=1&amp;b=2'],
     'an article' => ['teme:content/'.PUBLIC_ITEM.'#times', 'https://example.com/ferries/#times'],
     'mail' => ['mailto:a@example.org', 'mailto:a@example.org'],
+    'a path on this site' => ['/about/?x=1#team', 'https://example.com/about/?x=1#team'],
+    'another site in disguise' => ['//evil.example/x', null],
     'a draft' => ['teme:content/'.DRAFT_ITEM, null],
     'a category' => ['teme:term/'.PUBLIC_ITEM, null],
     'a script' => ['javascript:alert(1)', null],

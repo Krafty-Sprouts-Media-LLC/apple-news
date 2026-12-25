@@ -48,7 +48,7 @@ final readonly class ArticleBuilder
      */
     public function __construct(ItemCardReader $cards, MediaAddresses $media, private SiteInfo $site)
     {
-        $this->blocks = new Blocks(new LinkAddresses($cards), $media);
+        $this->blocks = new Blocks(new LinkAddresses($cards, $site), $media);
     }
 
     /**

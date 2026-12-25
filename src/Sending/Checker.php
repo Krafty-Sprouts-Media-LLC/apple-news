@@ -28,8 +28,8 @@ use KraftySprouts\AppleNews\Store\State;
  */
 final readonly class Checker
 {
-    /** States that say what should happen here, which Apple's word must not undo. */
-    private const array OURS = [State::StillThere, State::NotUpdated];
+    /** States that say something Apple's word on its own copy must not undo. */
+    private const array OURS = [State::StillThere, State::NotUpdated, State::Refused];
 
     /**
      * Takes the way to Apple.
@@ -75,7 +75,7 @@ final readonly class Checker
             Articles::change($itemId, Articles::GONE + [
                 'state' => State::Removed,
                 'reason' => null,
-                'removed_by_hand' => $kept->state !== State::StillThere,
+                'removed_by_hand' => $kept->removedByHand || $kept->state !== State::StillThere,
             ]);
         } finally {
             Articles::unlock($itemId, $lock);

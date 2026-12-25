@@ -50,7 +50,7 @@ it('says on every admin page what is still to do, and stops when it is done', fu
 
     $this->apple->next = [[401, 'UNAUTHORIZED']];
     $this->publish('One', options: ['body' => ['x']]);
-    expect($this->plugin->statusChecks()[0]['message'])->toContain('refused');
+    expect($this->plugin->statusChecks()[0]['message'])->toContain('API key');
 });
 
 it('shows in the editor where an article stands, and why', function (): void {
@@ -121,7 +121,7 @@ it('refuses to send chosen articles for someone without the permission', functio
     $this->plugin->changeSettings(FakeApple::SETTINGS);
     $payload = ['action' => 'send-chosen', 'items' => [$item->id]];
     $handler = new SendChosen($jobs = Mockery::spy(Jobs::class));
-    $context = fn (array $permissions) => Mockery::mock(JobContext::class, ['payload' => $payload, 'permissions' => $permissions, 'summary' => null]);
+    $context = fn (array $permissions) => Mockery::mock(JobContext::class, ['payload' => $payload, 'permissions' => $permissions, 'summary' => null, 'progress' => null]);
 
     expect(fn () => $handler->handle($context([])))->toThrow(RuntimeException::class);
     $jobs->shouldNotHaveReceived('queue');
@@ -143,4 +143,15 @@ it('lets an article’s own choices through to Apple', function (): void {
 
     expect($sent['metadata'])->toMatchArray(['isHidden' => true, 'maturityRating' => 'MATURE'])
         ->and($sent['article']['metadata']['contentGenerationType'])->toBe('AI');
+});
+
+it('keeps the banner up while the key it was given is wrong', function (): void {
+    $this->plugin->changeSettings(['key_secret' => 'not base64!'] + FakeApple::SETTINGS);
+    expect($this->plugin->statusChecks()[0]['message'])->toContain('secret isn’t right');
+
+    $this->plugin->changeSettings(['channel_id' => 'c-9', 'key_secret' => FakeApple::SETTINGS['key_secret']]);
+    expect($this->plugin->statusChecks())->toHaveCount(1);
+
+    $this->plugin->changeSettings(['channel_id' => 'c-1']);
+    expect($this->plugin->statusChecks())->toBe([]);
 });

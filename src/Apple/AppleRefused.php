@@ -45,6 +45,7 @@ final class AppleRefused extends RuntimeException
             'FORBIDDEN' => __('This API key may not use that channel. Check the channel ID.'),
             'DATE_NOT_RECENT' => __('This server’s clock is more than five minutes wrong, so Apple News refuses its requests.'),
             'HOST' => __('This plugin may not reach Apple News yet. Review its access on the Plugins page.'),
+            'NO_CHANNEL' => __('Apple News has no channel with that ID. Check the channel ID.'),
             'NOT_FOUND' => __('Apple News doesn’t have it any more.'),
             'WRONG_REVISION' => __('The article was changed at Apple News at the same time. Send it again.'),
             'DUPLICATE_ARTICLE_FOUND' => __('Apple News already has an article like this one: the same title, address or picture.'),

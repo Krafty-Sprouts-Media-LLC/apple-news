@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace KraftySprouts\AppleNews\Jobs;
 
+use KraftySprouts\AppleNews\Sending\Why;
 use RuntimeException;
 use Teme\Contracts\Jobs\JobContext;
 use Teme\Contracts\Jobs\JobHandler;
@@ -41,6 +42,9 @@ final readonly class SendChosen implements JobHandler
      */
     public function handle(JobContext $context): void
     {
+        // Counts as started: see SendArticle.
+        $context->progress(0, 1);
+
         // Teme gap: temecms/teme#1767
         // A list action can't name a permission, so everyone who may edit sees the button. When it
         // can, put "permission": "publish" on it in the manifest; this check may stay.
@@ -51,7 +55,7 @@ final readonly class SendChosen implements JobHandler
         $items = array_filter((array) ($context->payload()['items'] ?? []), is_string(...));
 
         foreach ($items as $itemId) {
-            $this->jobs->queue('send-article', ['itemId' => $itemId, 'byHand' => true], options: new QueueOptions(uniqueKey: 'hand:'.$itemId));
+            $this->jobs->queue('send-article', ['itemId' => $itemId, 'why' => Why::Hand->value], options: new QueueOptions(uniqueKey: 'hand:'.$itemId));
         }
 
         $context->summary(__(':count articles are waiting to be sent.', ['count' => count($items)]));

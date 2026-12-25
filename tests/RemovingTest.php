@@ -148,3 +148,45 @@ it('removes a public article when a person asks, and remembers that they did', f
 
     expect($this->asked->asked)->toBe(['a-9'])->and(Articles::get(TAKEN_DOWN_ITEM)->removedByHand)->toBeTrue();
 });
+
+it('keeps an article off once a person removed it, whatever happens to it next', function (): void {
+    $item = $this->publish('Ferries return', options: ['body' => ['x']]);
+    // Apple can't be asked to remove it yet, so the person is told to, and does.
+    $this->plugin->runJob('remove-now', ['itemId' => $item->id]);
+    $this->publish($this->unpublish($item));
+    expect($this->apple->updates)->toBe([])->and(Articles::get($item->id)->state)->toBe(State::StillThere);
+
+    $this->apple->articles = [];
+    $this->plugin->runJob('check-now', ['itemId' => $item->id]);
+    $this->publish($this->unpublish($item));
+    expect($this->apple->creates)->toHaveCount(1)->and(Articles::get($item->id)->state)->toBe(State::Removed);
+});
+
+it('remembers that a person asked, even when Apple was away', function (): void {
+    expect(fn () => ($this->remove)(new AppleAway('Away.'), public: true, byHand: true))->toThrow(AppleAway::class)
+        ->and(Articles::get(TAKEN_DOWN_ITEM)->removedByHand)->toBeTrue();
+});
+
+it('tells people when Apple is away first and then refuses', function (): void {
+    expect(fn () => ($this->remove)(new AppleAway('Away.')))->toThrow(AppleAway::class);
+    ($this->remove)(AppleRefused::because('CANNOT_DELETE', 0));
+
+    expect($this->notices)->toBe(['still_there']);
+});
+
+it('tells people when an article Apple may have is taken down here', function (): void {
+    Articles::change(TAKEN_DOWN_ITEM, ['apple_id' => null, 'state' => State::NotSure]);
+    ($this->remove)();
+    ($this->remove)();
+
+    expect($this->notices)->toBe(['still_there'])->and($this->asked->asked)->toBe([]);
+});
+
+it('tells people when an article is taken down while the key is missing', function (): void {
+    $item = $this->publish('Ferries return', options: ['body' => ['x']]);
+    $this->plugin->changeSettings(['channel_id' => '']);
+    Told::watch();
+    $this->unpublish($item);
+
+    expect(Articles::get($item->id)->state)->toBe(State::StillThere)->and(Told::times('still on Apple News'))->toBe(1);
+});

@@ -23,7 +23,7 @@ final class FakeApple
 {
     public const array SETTINGS = ['channel_id' => 'c-1', 'key_id' => 'k-1', 'key_secret' => 'bm90LWEtcmVhbC1zZWNyZXQ='];
 
-    /** @var array<string, array{revision: int, state: string}> by Apple ID */
+    /** @var array<string, array{revision: int, state: string, refuse?: array{int, string}}> by Apple ID */
     public array $articles = [];
 
     /** @var list<array{article: array<string, mixed>, metadata: array<string, mixed>}> */
@@ -88,6 +88,10 @@ final class FakeApple
     private function show(string $id, int $status): array
     {
         $article = $this->articles[$id] ?? null;
+
+        if (isset($article['refuse'])) {
+            return $this->no(...$article['refuse']);
+        }
 
         return $article === null ? $this->no(404, 'NOT_FOUND') : ['status' => $status, 'body' => ['data' => [
             'id' => $id, 'revision' => 'r-'.$article['revision'], 'state' => $article['state'], 'shareUrl' => 'https://apple.news/'.$id,

@@ -34,14 +34,20 @@ return new class extends Migration
             $table->string('checksum', 64)->nullable();
             $table->boolean('was_sent')->default(false);
             $table->boolean('removed_by_hand')->default(false);
+            // Its first send found it not public, so it still goes when it is.
+            $table->boolean('meant')->default(false);
             // Set just before a create leaves, and cleared by its answer.
             $table->timestampTz('creating_at')->nullable();
-            // Apple refused the key when this one was sent; people are told once, not for each article.
-            $table->boolean('key_refused')->default(false);
             $table->string('lock_token', 32)->nullable();
             $table->timestampTz('locked_until')->nullable();
             $table->timestampTz('sent_at')->nullable();
             $table->timestampTz('updated_at')->index();
+        });
+
+        // One row: why Apple refused the connection the last time, or null.
+        Schema::create('apple_news_connection', function (Blueprint $table): void {
+            $table->smallInteger('id')->primary();
+            $table->string('refused', 500)->nullable();
         });
 
         Schema::create('apple_news_rules', function (Blueprint $table): void {

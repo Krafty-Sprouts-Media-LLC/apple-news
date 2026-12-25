@@ -15,6 +15,7 @@ declare(strict_types=1);
 namespace KraftySprouts\AppleNews\Jobs;
 
 use KraftySprouts\AppleNews\Options;
+use KraftySprouts\AppleNews\Sending\Why;
 use KraftySprouts\AppleNews\Store\Articles;
 use KraftySprouts\AppleNews\Store\State;
 use RuntimeException;
@@ -49,6 +50,9 @@ final readonly class SendExisting implements JobHandler
      */
     public function handle(JobContext $context): void
     {
+        // Counts as started: see SendArticle.
+        $context->progress(0, 1);
+
         if (! $this->options->ready()) {
             throw new RuntimeException(__('Fill in the channel and its API key in the plugin’s settings first.'));
         }
@@ -71,7 +75,7 @@ final readonly class SendExisting implements JobHandler
             $kept = $known[$item->id] ?? null;
 
             if ($kept === null || ($kept->appleId === null && ! $kept->removedByHand && $kept->state !== State::NotSure)) {
-                $this->jobs->queue('send-article', ['itemId' => $item->id, 'first' => true], options: new QueueOptions(uniqueKey: 'item:'.$item->id));
+                $this->jobs->queue('send-article', ['itemId' => $item->id, 'why' => Why::Everything->value], options: new QueueOptions(uniqueKey: 'item:'.$item->id));
                 $queued++;
             }
         }

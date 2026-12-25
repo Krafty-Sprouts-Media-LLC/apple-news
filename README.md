@@ -43,6 +43,10 @@ The **Apple News** panel shows where the article stands, and has **Send now**, *
 - **Manage Apple News** (editors): see every article, remove any of them, and write the rules.
 - The settings are for whoever manages plugins.
 
+## If you rename a category
+
+Rules and the categories that are never sent remember a category by its address. If you change that address, choose the category again in both places ([temecms/teme#1776](https://github.com/temecms/teme/issues/1776)).
+
 ## Coming from WordPress
 
 If your site used the plugin Publish To Apple News, turn this one on before you import. It brings the channel and its key, the switches, and which Apple article each post is, so nothing is posted twice. The report lists what to set again by hand.

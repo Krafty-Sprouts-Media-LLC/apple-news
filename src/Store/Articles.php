@@ -129,26 +129,6 @@ final class Articles
     }
 
     /**
-     * Whether Apple refused the key, and no request has worked since.
-     *
-     * @since next
-     */
-    public static function keyRefused(): bool
-    {
-        return DB::table(self::TABLE)->where('key_refused', true)->exists();
-    }
-
-    /**
-     * A request worked, so the key is right.
-     *
-     * @since next
-     */
-    public static function clearKeyRefused(): void
-    {
-        DB::table(self::TABLE)->where('key_refused', true)->update(['key_refused' => false]);
-    }
-
-    /**
      * The articles Apple hadn't finished with, sent no longer ago than a day.
      *
      * @return list<Article>
@@ -220,6 +200,7 @@ final class Articles
             $row->checksum,
             (bool) $row->was_sent,
             (bool) $row->removed_by_hand,
+            (bool) $row->meant,
             $row->creating_at !== null,
             $row->sent_at === null ? null : new DateTimeImmutable((string) $row->sent_at),
         );

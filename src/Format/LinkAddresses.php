@@ -17,6 +17,7 @@ namespace KraftySprouts\AppleNews\Format;
 
 use Teme\Contracts\Content\ItemCardReader;
 use Teme\Contracts\Content\ReadRefused;
+use Teme\Contracts\Site\SiteInfo;
 
 /**
  * Turns a link as Teme stores it into an address a reader on Apple News can
@@ -27,11 +28,11 @@ use Teme\Contracts\Content\ReadRefused;
 final readonly class LinkAddresses
 {
     /**
-     * Takes Teme's door to published items' cards.
+     * Takes Teme's door to published items' cards, and the site's address.
      *
      * @since next
      */
-    public function __construct(private ItemCardReader $cards) {}
+    public function __construct(private ItemCardReader $cards, private SiteInfo $site) {}
 
     /**
      * The address of a link's target. Only http, https and mailto pass, so a
@@ -43,6 +44,11 @@ final readonly class LinkAddresses
     {
         if (preg_match('~^(?:https?://|mailto:)[^\s"<>]+$~i', $href) === 1) {
             return $href;
+        }
+
+        // A path on this site; two slashes would name another one.
+        if (preg_match('~^/(?!/)[^\s"<>\\\\]*$~D', $href) === 1) {
+            return $this->site->address().$href;
         }
 
         if (preg_match('~^teme:content/([0-9a-z]{26})(#\S+)?$~D', $href, $link) === 1) {

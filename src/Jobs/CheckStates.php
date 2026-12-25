@@ -55,9 +55,16 @@ final readonly class CheckStates implements JobHandler
         foreach (Articles::processing(self::A_RUN) as $article) {
             try {
                 $this->checker->check($article->itemId);
-            } catch (AppleBusy|AppleAway|AppleRefused) {
-                // Apple is away or the key is wrong: the next run asks again.
+            } catch (AppleBusy|AppleAway) {
+                // The next run asks again.
                 return;
+            } catch (AppleRefused $refused) {
+                if ($refused->aboutTheKey()) {
+                    return;
+                }
+
+                // To the back of the line, so it doesn't keep the others waiting.
+                Articles::change($article->itemId, []);
             }
         }
     }

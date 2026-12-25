@@ -90,3 +90,17 @@ The import says which term a WordPress one became by ID; everything the plugin c
 
 - Issue: temecms/teme#1774
 - Until it's fixed: the content types and the excluded categories aren't brought, and the report says so.
+
+## 14. A job that has started still holds its unique key
+
+Teme counts a run as waiting until its handler calls `progress()`, so a second publish during a send would be dropped.
+
+- Issue: temecms/teme#1775
+- Until it's fixed: each handler reports progress as its first step, as the jobs guide asks anyway.
+
+## 15. A renamed category's old slug isn't given
+
+The excluded categories and the rules are kept by slug, and Teme doesn't say what a renamed term's slug was.
+
+- Issue: temecms/teme#1776
+- Until it's fixed: after renaming a category's address, choose it again in the settings and rules. The settings and the README say so.

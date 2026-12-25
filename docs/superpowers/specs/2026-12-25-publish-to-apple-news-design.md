@@ -61,6 +61,8 @@ The guide for what it does is the WordPress plugin Publish To Apple News (alleyi
 | temecms/teme#1771 | The address of a link to a category, a person or a file | The link is sent as its words |
 | temecms/teme#1773 | A term's slug from its ID | The original's automation rules aren't imported, and the report says so |
 | temecms/teme#1774 | An importer writing type and term settings | Content types and excluded categories aren't imported, and the report says so |
+| temecms/teme#1775 | A job counting as started when it starts | Each job reports progress first |
+| temecms/teme#1776 | A renamed term's old slug | Choose a renamed category again; the settings say so |
 | temecms/teme#1772 | Sending a new plugin's notices in Teme's testing kit | Tests only: they start a fresh request |
 
 In the code, each place reads `Teme gap: temecms/teme#<number>`, with one sentence on what goes there. A test checks that every marker is in `FINDINGS.md` and every open gap there has its marker, so none is forgotten when Teme catches up.
@@ -123,7 +125,6 @@ A panel shows where it stands:
 
     Live on Apple News
       Last sent      25/12/2026, 14:20
-      Section        Politics
       Left out       1 custom HTML block
       Address        https://apple.news/...
     [ Send now ]  [ Remove ]  [ Check status ]
@@ -167,7 +168,10 @@ Teme's own screens show a waiting job; the plugin doesn't record one, since Teme
 | Changed, and on Apple News | updated, when "Update when changed" is on |
 | Changed, and never sent | nothing: fixing an old article never posts it. "Always" on the article does |
 | Unpublished, trashed or private, then public again | created again, if it was on Apple News before |
-| Removed by hand | nothing, until someone presses Send now |
+| Removed by hand | nothing, until someone presses Send now, even when Apple couldn't be asked yet |
+| First published as private, or taken down before its first send ran | sent once it is public |
+| A tag changed in a draft of a live article | nothing until the draft is published |
+| "Send existing articles" pressed | every article never sent, whatever the switch for new ones says |
 | Categories or tags changed on a live article | updated, like any change |
 | Imported | nothing |
 
@@ -196,12 +200,14 @@ Every five minutes a schedule asks Apple about articles still processing, and st
 - **202 on update**: Apple optimised the article and didn't apply the update. Say so; don't retry.
 - **429**: queue again after `Retry-After`, up to a day.
 - **5xx or no answer on update, read or removal**: the job's ordinary retries.
-- **No answer on create**: Not sure, never retried alone. Teme doesn't say whether the request left (#1770), so this can also show when it never did. The panel offers Send again and says it may make a second copy.
+- **No answer on create**: Not sure, never retried alone. Teme doesn't say whether the request left (#1770), so this can also show when it never did. It is sent again only from the panel, with the box ticked that says it isn't in News Publisher; never from a list or by itself.
 - **Duplicate, title too long (over 200), only preview allowed, wrong key**: Refused, with a sentence saying what to do. A wrong key or clock also sends a notice to the people who manage plugins, once until a request works again.
 
 ## Removing
 
 `ContentUnpublished`, `ContentTrashed`, `ContentDeleted` and `ContentVisibilityChanged` (away from public) queue `remove-article`, under the same lock. The Apple ID is kept until Apple confirms (204, or not found). When it can't be removed, the article stays listed as "Still on Apple News", with its last known title, and the people who may manage Apple News get a notice.
+
+An article Apple never confirmed (Not sure), or one taken down while the key is missing, is told to people too: it may still be there.
 
 Before sending or removing, a job checks what the article is now, so publishing and unpublishing quickly ends in the right place whatever order the jobs run in.
 

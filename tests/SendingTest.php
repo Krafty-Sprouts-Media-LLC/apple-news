@@ -23,6 +23,7 @@ use KraftySprouts\AppleNews\Options;
 use KraftySprouts\AppleNews\Sending\Facts;
 use KraftySprouts\AppleNews\Sending\Sender;
 use KraftySprouts\AppleNews\Sending\Trouble;
+use KraftySprouts\AppleNews\Sending\Why;
 use KraftySprouts\AppleNews\Store\Articles;
 use KraftySprouts\AppleNews\Store\State;
 use KraftySprouts\AppleNews\Tests\Support\FakeApple;
@@ -35,8 +36,11 @@ use Teme\Contracts\Content\ItemCard;
 use Teme\Contracts\Content\ItemCardReader;
 use Teme\Contracts\Content\ReadRefused;
 use Teme\Contracts\Http\OutboundHttp;
+use Teme\Contracts\Jobs\JobContext;
+use Teme\Contracts\Jobs\JobStopped;
 use Teme\Contracts\Notices\Notices;
 use Teme\Contracts\Site\SiteInfo;
+use Teme\Contracts\Taxonomy\TermAssigned;
 use Teme\Testing\TemeTestCase;
 
 require_once __DIR__.'/Support/FakeApple.php';
@@ -70,7 +74,7 @@ it('sends a new article, and keeps what Apple says of it', function (): void {
     expect($this->apple->creates)->toHaveCount(1)
         ->and($sent['article']['title'])->toBe('Ferries return')
         ->and($sent['article']['identifier'])->toBe($item->id)
-        ->and($sent['metadata'])->toBe(['isHidden' => false, 'isPreview' => false, 'isSponsored' => false])
+        ->and($sent['metadata'])->toBe(['isHidden' => false, 'isPreview' => false, 'isSponsored' => false, 'links' => ['sections' => ['https://news-api.apple.com/sections/s-1']]])
         ->and($article->state)->toBe(State::Processing)
         ->and($article->appleId)->toBe('a-1')
         ->and($article->address)->toBe('https://apple.news/a-1')
@@ -176,7 +180,7 @@ it('does not know whether a create with no answer arrived, and never tries it ag
     ($this->again)($item, 'Ferries return again');
     expect($this->apple->creates)->toHaveCount(1);
 
-    $this->plugin->runJob('send-now', ['itemId' => $item->id]);
+    $this->plugin->runJob('send-now', ['itemId' => $item->id, 'values' => ['again' => true]]);
     expect($this->apple->creates)->toHaveCount(2)->and(($this->state)($item))->toBe(State::Processing);
 });
 
@@ -184,7 +188,7 @@ it('does not create again after a run that was cut off while creating', function
     $item = $this->publish('Ferries return', options: ['body' => ['x']]);
     ($this->connect)();
     Articles::change($item->id, ['creating_at' => now()]);
-    $this->plugin->runJob('send-article', ['itemId' => $item->id, 'first' => true]);
+    $this->plugin->runJob('send-article', ['itemId' => $item->id, 'why' => 'first']);
 
     expect($this->apple->creates)->toBe([])->and(($this->state)($item))->toBe(State::NotSure);
 });
@@ -194,7 +198,7 @@ it('leaves an article alone while another job has it', function (): void {
     ($this->connect)();
     Articles::lock($item->id);
 
-    expect($this->plugin->runJob('send-article', ['itemId' => $item->id, 'first' => true])->state)->toBe('failed')
+    expect($this->plugin->runJob('send-article', ['itemId' => $item->id, 'why' => 'first'])->state)->toBe('failed')
         ->and($this->apple->creates)->toBe([]);
 });
 
@@ -299,8 +303,84 @@ it('does not send an article that was unpublished while it was being built', fun
     $options = new Options(Plain::settings(), Plain::secrets('bm90LWEtcmVhbC1zZWNyZXQ='));
     $sender = new Sender($options, new Client($http, $options), new ArticleBuilder($cards, new MediaNotYet, $site), new Facts(Mockery::mock(ContentReader::class)), new Trouble(Mockery::mock(Notices::class)), $bodies, $cards);
 
-    expect($sender->send($item->id, '1', first: true)->done)->toBeFalse()
+    expect($sender->send($item->id, '1', Why::First)->done)->toBeFalse()
         ->and(Articles::get($item->id)->creating)->toBeFalse()
         ->and(Articles::get($item->id)->appleId)->toBeNull();
     $http->shouldNotHaveReceived('postRaw');
+});
+
+it('sends one Apple may already have only when a person says to, knowing that', function (): void {
+    ($this->connect)();
+    $this->apple->next = [503];
+    $item = $this->publish('Ferries return', options: ['body' => ['x']]);
+
+    // A click made before anyone could know, and a tick in a list, are not that.
+    expect($this->plugin->runJob('send-now', ['itemId' => $item->id])->state)->toBe('failed');
+    $this->plugin->runJob('send-chosen', ['items' => [$item->id]]);
+    expect($this->apple->creates)->toHaveCount(1);
+
+    $this->plugin->runJob('send-now', ['itemId' => $item->id, 'values' => ['again' => true]]);
+    expect($this->apple->creates)->toHaveCount(2);
+});
+
+it('counts as started from its first moment, so a change made meanwhile is not dropped', function (string $job): void {
+    $context = Mockery::mock(JobContext::class, ['payload' => ['itemId' => 'x', 'items' => []], 'personId' => '1', 'permissions' => ['publish'], 'attempt' => 1, 'summary' => null]);
+    $context->shouldReceive('progress')->once()->andThrow(new JobStopped('Started.'));
+
+    expect(fn () => app('App\\Domain\\Plugins\\LoadedPlugins')->running()['krafty-sprouts/apple-news']->jobs()[$job]->handle($context))->toThrow(JobStopped::class);
+    $this->outbound()->assertNothingSent();
+})->with(['send-article', 'send-now', 'remove-article', 'remove-now', 'check-connection', 'send-existing', 'send-chosen']);
+
+it('sends the existing articles when asked, though new ones do not go by themselves', function (): void {
+    $this->publish('One', options: ['body' => ['x']]);
+    ($this->connect)(['send_new' => false]);
+    $this->plugin->runJob('send-existing');
+
+    expect($this->apple->creates)->toHaveCount(1);
+});
+
+it('still sends an article that was not public yet when its first send ran', function (): void {
+    ($this->connect)();
+    $item = $this->draft('Ferries return');
+    $this->plugin->runJob('send-article', ['itemId' => $item->id, 'why' => 'first']);
+    DB::table('content_revisions')->where('content_id', $item->id)->update(['document' => json_encode(['type' => 'doc', 'content' => [['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => 'x']]]]])]);
+    $public = $this->publish($item);
+    $this->apple->creates = [];
+    DB::table('apple_news_articles')->where('item_id', $item->id)->update(['apple_id' => null, 'was_sent' => false, 'state' => 'not-sent', 'checksum' => null]);
+    $this->plugin->runJob('send-article', ['itemId' => $public->id, 'why' => 'changed']);
+
+    expect($this->apple->creates)->toHaveCount(1);
+});
+
+it('leaves a live article’s state alone when only a draft’s tags changed', function (): void {
+    ($this->connect)(['excluded' => []]);
+    $item = $this->publish('Budget', options: ['body' => ['x'], 'category' => 'Politics']);
+    $this->plugin->changeSettings(['excluded' => ['politics']]);
+    $content = DB::table('contents')->where('id', $item->id)->first();
+    $draft = (array) DB::table('content_revisions')->where('id', $content->working_revision_id)->first();
+    DB::table('content_revisions')->insert(['id' => $new = strtolower((string) Str::ulid())] + $draft);
+    DB::table('contents')->where('id', $item->id)->update(['working_revision_id' => $new]);
+    app('App\\Domain\\Hooks\\HookDispatcher')->notify(new TermAssigned($item, ['tag' => ['added' => ['t'], 'removed' => []]], null));
+
+    expect(($this->state)($item))->toBe(State::Processing);
+});
+
+it('keeps saying an update was refused when a person asks where it stands', function (): void {
+    ($this->connect)();
+    $item = $this->publish('Ferries return', options: ['body' => ['x']]);
+    Articles::change($item->id, ['state' => State::Refused, 'reason' => 'The title is too long.']);
+    $this->plugin->runJob('check-now', ['itemId' => $item->id]);
+
+    expect(Articles::get($item->id)->state)->toBe(State::Refused)->and(Articles::get($item->id)->reason)->toBe('The title is too long.');
+});
+
+it('goes on to the next article when Apple refuses to say where one stands', function (): void {
+    ($this->connect)();
+    $stuck = $this->publish('One', options: ['body' => ['x']]);
+    $item = $this->publish('Two', options: ['body' => ['x']]);
+    $this->apple->articles['a-1']['refuse'] = [400, 'INVALID'];
+    $this->apple->articles['a-2']['state'] = 'LIVE';
+    $this->plugin->runSchedules(now()->addMinutes(6));
+
+    expect(($this->state)($item))->toBe(State::Live)->and(($this->state)($stuck))->toBe(State::Processing);
 });

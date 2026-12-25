@@ -15,7 +15,7 @@ declare(strict_types=1);
 namespace KraftySprouts\AppleNews\Admin;
 
 use KraftySprouts\AppleNews\Options;
-use KraftySprouts\AppleNews\Store\Articles;
+use KraftySprouts\AppleNews\Store\Connection;
 use Teme\Contracts\Status\StatusCheck;
 use Teme\Contracts\Status\StatusNotice;
 
@@ -45,10 +45,8 @@ final readonly class SetupCheck implements StatusCheck
             return new StatusNotice('warning', __('Connect your Apple News channel: add its channel ID, key ID and secret.'), opensSettings: true);
         }
 
-        if (Articles::keyRefused()) {
-            return new StatusNotice('error', __('Apple News refused the API key, so nothing is being sent. Check the channel ID, key ID and secret.'), opensSettings: true);
-        }
+        $refused = Connection::refused();
 
-        return null;
+        return $refused === null ? null : new StatusNotice('error', __('Nothing is being sent to Apple News. :why', ['why' => $refused]), opensSettings: true);
     }
 }

@@ -34,7 +34,9 @@ use KraftySprouts\AppleNews\Sending\Facts;
 use KraftySprouts\AppleNews\Sending\Remover;
 use KraftySprouts\AppleNews\Sending\Sender;
 use KraftySprouts\AppleNews\Sending\Trouble;
+use KraftySprouts\AppleNews\Sending\Why;
 use KraftySprouts\AppleNews\Store\Articles;
+use KraftySprouts\AppleNews\Store\State;
 use Teme\Contracts\Admin\HasPluginArea;
 use Teme\Contracts\Admin\PluginArea;
 use Teme\Contracts\Content\ContentDeleted;
@@ -106,7 +108,7 @@ final readonly class AppleNews implements ChecksStatus, HasEditorPanels, HasList
      */
     public function register(Hooks $hooks): void
     {
-        $hooks->on(ContentPublished::class, fn (ContentPublished $event) => $this->send($event->item, $event->first));
+        $hooks->on(ContentPublished::class, fn (ContentPublished $event) => $this->send($event->item, $event->first ? Why::First : Why::Changed));
         $hooks->on(ContentRestored::class, fn (ContentRestored $event) => $this->send($event->item));
         $hooks->on(ContentVisibilityChanged::class, function (ContentVisibilityChanged $event): void {
             if ($event->to === 'public') {
@@ -126,13 +128,17 @@ final readonly class AppleNews implements ChecksStatus, HasEditorPanels, HasList
             }
         });
 
+        // Teme gap: temecms/teme#1776
+        // Rules and the excluded categories are kept by slug, and TermUpdated doesn't say what the slug
+        // was. When it does, subscribe to it here and change the slug in Rules.
+
         // Teme gap: temecms/teme#1765
         // Quick edit can change a live title, address, author or date, and only changed terms are
         // announced. When Teme announces the rest, subscribe to it here and call send().
         $hooks->on(TermAssigned::class, function (TermAssigned $event): void {
             // Terms are set while an article is written too; only a copy already there needs telling.
             if (Articles::get($event->item->id)?->appleId !== null) {
-                $this->send($event->item);
+                $this->send($event->item, Why::Filed);
             }
         });
     }
@@ -210,12 +216,13 @@ final readonly class AppleNews implements ChecksStatus, HasEditorPanels, HasList
         return [new SetupCheck($this->options)];
     }
 
-    /** Queues a removal when Apple has a copy, or is being sent one now. */
+    /** Queues a removal when Apple has a copy, may have one, or is being sent one now. */
     private function remove(string $itemId): void
     {
         $kept = Articles::get($itemId);
 
-        if ($kept === null || ($kept->appleId === null && ! $kept->creating) || ! $this->options->ready() || ! $this->options->removes()) {
+        // Without a key it can't be removed, and the job is what tells people so.
+        if ($kept === null || ($kept->appleId === null && ! $kept->creating && $kept->state !== State::NotSure) || ! $this->options->removes()) {
             return;
         }
 
@@ -223,9 +230,18 @@ final readonly class AppleNews implements ChecksStatus, HasEditorPanels, HasList
     }
 
     /** Queues a send when the article may be read by anyone and might go. */
-    private function send(ItemRef $item, bool $first = false): void
+    private function send(ItemRef $item, Why $why = Why::Changed): void
     {
-        if ($item->status !== 'published' || $item->url === null || ! $this->options->ready()) {
+        if ($item->status !== 'published' || ! $this->options->ready()) {
+            return;
+        }
+
+        // Published as private: it goes if it is made public later.
+        if ($item->url === null) {
+            if ($why === Why::First && $this->options->covers($item->type)) {
+                Articles::change($item->id, ['title' => $item->title, 'meant' => true]);
+            }
+
             return;
         }
 
@@ -234,6 +250,6 @@ final readonly class AppleNews implements ChecksStatus, HasEditorPanels, HasList
             return;
         }
 
-        $this->jobs->queue('send-article', ['itemId' => $item->id, 'first' => $first], options: new QueueOptions(uniqueKey: 'item:'.$item->id));
+        $this->jobs->queue('send-article', ['itemId' => $item->id, 'why' => $why->value], options: new QueueOptions(uniqueKey: 'item:'.$item->id));
     }
 }

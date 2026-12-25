@@ -45,6 +45,9 @@ final readonly class RemoveArticle implements JobHandler
      */
     public function handle(JobContext $context): void
     {
+        // Counts as started: see SendArticle.
+        $context->progress(0, 1);
+
         // The editor's panel names the article itemId; a row of the plugin's own table, record.
         $itemId = (string) ($context->payload()['itemId'] ?? $context->payload()['record'] ?? '');
         $outcome = $this->remover->remove($itemId, $this->now, $this->now || $context->attempt() >= self::TRIES);

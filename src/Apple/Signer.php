@@ -16,6 +16,7 @@ namespace KraftySprouts\AppleNews\Apple;
 
 use DateTimeImmutable;
 use DateTimeZone;
+use SensitiveParameter;
 
 /**
  * Signs requests as Apple's security model says (HHMAC): the method, the
@@ -34,7 +35,7 @@ final class Signer
      *
      * @since next
      */
-    public static function header(string $method, string $url, string $keyId, string $secret, DateTimeImmutable $at, string $contentType = '', string $body = ''): string
+    public static function header(string $method, string $url, string $keyId, #[SensitiveParameter] string $secret, DateTimeImmutable $at, string $contentType = '', string $body = ''): string
     {
         // Apple shows the secret in base64, and hashes with what it stands for.
         $key = base64_decode(trim($secret), true);

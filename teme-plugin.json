@@ -26,7 +26,8 @@
         "tables": [
             "apple_news_articles",
             "apple_news_rules",
-            "apple_news_sections"
+            "apple_news_sections",
+            "apple_news_connection"
         ]
     },
     "contributes": {
@@ -88,7 +89,7 @@
                 "section": "when",
                 "type": "term",
                 "label": "Never send these categories",
-                "description": "Articles in any of them stay off Apple News, unless the article itself says always.",
+                "description": "Articles in any of them stay off Apple News, unless the article says always. If you change a category’s address, choose it here again.",
                 "taxonomy": "category",
                 "multiple": true,
                 "default": []
@@ -350,7 +351,15 @@
                     {
                         "id": "send",
                         "label": "Send now",
-                        "job": "send-now"
+                        "job": "send-now",
+                        "fields": [
+                            {
+                                "key": "again",
+                                "type": "boolean",
+                                "label": "It isn’t in News Publisher: send again",
+                                "default": false
+                            }
+                        ]
                     },
                     {
                         "id": "check",

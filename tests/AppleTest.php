@@ -119,3 +119,9 @@ it('lists the channel’s sections', function (): void {
 
     expect($sections)->toBe([['id' => 's-1', 'name' => 'News', 'default' => true], ['id' => 's-2', 'name' => 'Sport', 'default' => false]]);
 });
+
+it('keeps the secret out of the trace of what it throws', function (): void {
+    $thrown = thrownBy(fn () => Signer::header('GET', 'https://x', 'k-1', 'not base64 secret!', new DateTimeImmutable));
+
+    expect(json_encode(array_map(fn (array $frame): array => array_filter($frame['args'] ?? [], is_string(...)), $thrown->getTrace())))->not->toContain('not base64');
+});

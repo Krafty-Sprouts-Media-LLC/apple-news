@@ -31,6 +31,6 @@ final class Held extends RuntimeException
      */
     public function __construct()
     {
-        parent::__construct(__('Another job is working on this article. It will be tried again.'));
+        parent::__construct(__('Another job is working on this article. Try again in a minute.'));
     }
 }
