@@ -1,0 +1,25 @@
+{
+    "name": "krafty-sprouts/apple-news",
+    "type": "teme-plugin",
+    "description": "Publishes your articles to your Apple News channel, keeps them up to date, and shows where each one stands.",
+    "license": "GPL-2.0-or-later",
+    "require": {
+        "php": "^8.4",
+        "teme/contracts": "^1.36"
+    },
+    "autoload": {
+        "psr-4": {
+            "KraftySprouts\\AppleNews\\": "src/"
+        }
+    },
+    "authors": [
+        {
+            "name": "Krafty Sprouts Media, LLC",
+            "homepage": "https://kraftysprouts.com"
+        }
+    ],
+    "support": {
+        "issues": "https://github.com/Krafty-Sprouts-Media-LLC/apple-news/issues",
+        "docs": "https://github.com/Krafty-Sprouts-Media-LLC/apple-news#readme"
+    }
+}

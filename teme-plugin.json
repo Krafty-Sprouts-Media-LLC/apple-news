@@ -1,0 +1,249 @@
+{
+    "manifest": 1,
+    "name": "krafty-sprouts/apple-news",
+    "code": "apple-news",
+    "label": "Publish to Apple News",
+    "description": "Publishes your articles to your Apple News channel, keeps them up to date, and shows where each one stands.",
+    "version": "0.1.0",
+    "requires": {
+        "teme": "^3.3"
+    },
+    "plugin": "KraftySprouts\\AppleNews\\AppleNews",
+    "license": "GPL-2.0-or-later",
+    "author": "Krafty Sprouts Media, LLC",
+    "homepage": "https://github.com/Krafty-Sprouts-Media-LLC/apple-news",
+    "capabilities": [
+        "content.read",
+        "http",
+        "jobs"
+    ],
+    "hosts": [
+        "news-api.apple.com"
+    ],
+    "owns": {
+        "tables": [
+            "apple_news_articles",
+            "apple_news_rules",
+            "apple_news_sections"
+        ]
+    },
+    "contributes": {
+        "settingsSections": [
+            {
+                "id": "channel",
+                "label": "Your channel",
+                "description": "From News Publisher, under your channel’s settings: the channel ID, and an API key with its secret."
+            },
+            {
+                "id": "when",
+                "label": "What gets sent"
+            },
+            {
+                "id": "look",
+                "label": "How articles look",
+                "description": "Readers who use dark mode see darker versions of these colors, which Apple makes itself."
+            }
+        ],
+        "settings": [
+            {
+                "key": "channel_id",
+                "section": "channel",
+                "type": "text",
+                "label": "Channel ID",
+                "description": "The long ID of your Apple News channel.",
+                "maxLength": 100,
+                "default": ""
+            },
+            {
+                "key": "key_id",
+                "section": "channel",
+                "type": "text",
+                "label": "API key ID",
+                "description": "The ID of the key, not its secret.",
+                "maxLength": 100,
+                "default": ""
+            },
+            {
+                "key": "key_secret",
+                "section": "channel",
+                "type": "secret",
+                "label": "API key secret",
+                "description": "Apple shows it once, when the key is made."
+            },
+            {
+                "key": "types",
+                "section": "when",
+                "type": "type",
+                "label": "Content types",
+                "description": "Which content goes to Apple News.",
+                "multiple": true,
+                "default": [
+                    "post"
+                ]
+            },
+            {
+                "key": "excluded",
+                "section": "when",
+                "type": "term",
+                "label": "Never send these categories",
+                "description": "Articles in any of them stay off Apple News, unless the article itself says always.",
+                "taxonomy": "category",
+                "multiple": true,
+                "default": []
+            },
+            {
+                "key": "send_new",
+                "section": "when",
+                "type": "boolean",
+                "label": "Send new articles",
+                "description": "When an article is published for the first time.",
+                "default": true
+            },
+            {
+                "key": "send_updates",
+                "section": "when",
+                "type": "boolean",
+                "label": "Update changed articles",
+                "description": "When an article already on Apple News changes here.",
+                "default": true
+            },
+            {
+                "key": "send_removals",
+                "section": "when",
+                "type": "boolean",
+                "label": "Remove articles taken down here",
+                "description": "When an article is unpublished, made private, moved to the trash or deleted.",
+                "default": true
+            },
+            {
+                "key": "unsendable",
+                "section": "when",
+                "type": "select",
+                "label": "When part of an article can’t be sent",
+                "description": "Apple News can’t show some things, such as custom HTML.",
+                "default": "send",
+                "options": {
+                    "send": "Send the rest, and list what was left out",
+                    "hold": "Don’t send the article"
+                }
+            },
+            {
+                "key": "body_font",
+                "section": "look",
+                "type": "select",
+                "label": "Text font",
+                "description": "The font of the article’s text.",
+                "default": "system",
+                "options": {
+                    "system": "Apple's own font",
+                    "HelveticaNeue": "Helvetica Neue",
+                    "AvenirNext-Regular": "Avenir Next",
+                    "Georgia": "Georgia",
+                    "Palatino-Roman": "Palatino",
+                    "IowanOldStyle-Roman": "Iowan Old Style",
+                    "Charter-Roman": "Charter",
+                    "Baskerville": "Baskerville",
+                    "GillSans": "Gill Sans",
+                    "Verdana": "Verdana"
+                }
+            },
+            {
+                "key": "heading_font",
+                "section": "look",
+                "type": "select",
+                "label": "Heading font",
+                "description": "The font of the title and headings.",
+                "default": "system",
+                "options": {
+                    "system": "Apple's own font",
+                    "HelveticaNeue-Bold": "Helvetica Neue Bold",
+                    "AvenirNext-Bold": "Avenir Next Bold",
+                    "Georgia-Bold": "Georgia Bold",
+                    "Palatino-Bold": "Palatino Bold",
+                    "IowanOldStyle-Bold": "Iowan Old Style Bold",
+                    "Charter-Bold": "Charter Bold",
+                    "Baskerville-Bold": "Baskerville Bold",
+                    "GillSans-Bold": "Gill Sans Bold",
+                    "Verdana-Bold": "Verdana Bold"
+                }
+            },
+            {
+                "key": "body_size",
+                "section": "look",
+                "type": "number",
+                "label": "Text size",
+                "description": "Readers can still make it larger on their device.",
+                "default": 18,
+                "min": 12,
+                "max": 30,
+                "unit": "points"
+            },
+            {
+                "key": "text_color",
+                "section": "look",
+                "type": "color",
+                "label": "Text color",
+                "description": "The color of the article’s text.",
+                "default": "#1c1c1e"
+            },
+            {
+                "key": "heading_color",
+                "section": "look",
+                "type": "color",
+                "label": "Heading color",
+                "description": "The color of the title and headings.",
+                "default": "#000000"
+            },
+            {
+                "key": "link_color",
+                "section": "look",
+                "type": "color",
+                "label": "Link color",
+                "description": "The color of links.",
+                "default": "#0a60c2"
+            },
+            {
+                "key": "background_color",
+                "section": "look",
+                "type": "color",
+                "label": "Background color",
+                "description": "The color behind the article.",
+                "default": "#ffffff"
+            },
+            {
+                "key": "show_date",
+                "section": "look",
+                "type": "boolean",
+                "label": "Show the date",
+                "description": "Under the title.",
+                "default": true
+            },
+            {
+                "key": "show_excerpt",
+                "section": "look",
+                "type": "boolean",
+                "label": "Show the excerpt",
+                "description": "Under the title, when the article has one.",
+                "default": true
+            },
+            {
+                "key": "show_image",
+                "section": "look",
+                "type": "boolean",
+                "label": "Show the featured image",
+                "description": "At the top of the article.",
+                "default": true
+            },
+            {
+                "key": "ending",
+                "section": "look",
+                "type": "text",
+                "label": "Text at the end",
+                "description": "Added to the end of every article. Leave empty for none.",
+                "maxLength": 300,
+                "default": ""
+            }
+        ]
+    },
+    "workerSafe": true
+}
