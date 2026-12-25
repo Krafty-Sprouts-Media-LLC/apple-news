@@ -18,19 +18,19 @@ Apple News removes an article only with `DELETE /articles/{articleId}`. `Outboun
 
 The manifest's schema allows `"choices": "plugin"` on a `searchSection` field; `SeoValidator` refuses the key and asks for `options`.
 
-- Issue: to be filed
+- Issue: temecms/teme#1764
 - Until it's fixed: Apple News sections come from rules only.
 
 ## 4. Quick edit changes a live article without announcing it
 
 `UpdateContentDetails` can put a new title, slug, author or date live, and announces only changed terms.
 
-- Issue: to be filed
+- Issue: temecms/teme#1765
 - Until it's fixed: such a change reaches Apple at the next publish or Send now.
 
 ## 5. A published article's terms and byline can't be read
 
 `ItemBody` has neither. `draft()` gives the working copy's terms, and leaves out credited people with no account.
 
-- Issue: to be filed
+- Issue: temecms/teme#1766
 - Until it's fixed: terms are used only when they are known to be the published ones, and a byline that can't be read is left out.

@@ -1,6 +1,6 @@
 # Publish to Apple News for Teme: design
 
-Status: draft, waiting for approval.
+Status: approved 25/12/2026.
 
 ## What it's for
 
@@ -46,7 +46,7 @@ The guide for what it does is the WordPress plugin Publish To Apple News (alleyi
 - **temecms/teme#1762**: no `DELETE` request, so an article can't be removed at Apple.
 - **temecms/teme#1763**: no addresses for pictures, audio and video inside an article.
 - Everything else is built and tested first. No release is tagged until both are in Teme, and `requires.teme` then names the version that has them.
-- Three smaller gaps, to be filed. The plugin is safe without them, so the release doesn't wait:
+- Three smaller gaps, filed as temecms/teme#1764, #1765 and #1766. The plugin is safe without them, so the release doesn't wait:
   - **An article's own field can't list the channel's sections.** The manifest's schema allows `"choices": "plugin"` under `searchSection`; Teme's validator refuses it. Until fixed, sections come from rules only.
   - **Some changes to a live article aren't announced.** Quick edit can put a new title, slug or date live and announces only changed terms. Until fixed, such a change reaches Apple at the next publish or Send now.
   - **A published article's terms and byline can't be read.** `draft()` gives the working copy's terms, leaves out credited people with no account, and then looks the same as crediting the owner. Until fixed, see Categories and Byline under Sending.
