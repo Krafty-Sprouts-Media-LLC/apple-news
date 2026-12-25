@@ -16,7 +16,8 @@
         "content.read",
         "http",
         "jobs",
-        "notices.send"
+        "notices.send",
+        "import.wordpress"
     ],
     "hosts": [
         "news-api.apple.com"
@@ -736,5 +737,34 @@
             "job": "check-states",
             "every": "five-minutes"
         }
-    ]
+    ],
+    "imports": {
+        "importer": "KraftySprouts\\AppleNews\\Import\\FromWordPress",
+        "options": [
+            "apple_news_settings",
+            "apple_news_automation"
+        ],
+        "postTypes": {
+            "post": [
+                "apple_news_api_id",
+                "apple_news_api_revision",
+                "apple_news_api_share_url",
+                "apple_news_api_deleted",
+                "apple_news_is_hidden",
+                "apple_news_is_preview",
+                "apple_news_is_sponsored",
+                "apple_news_maturity_rating"
+            ],
+            "page": [
+                "apple_news_api_id",
+                "apple_news_api_revision",
+                "apple_news_api_share_url",
+                "apple_news_api_deleted",
+                "apple_news_is_hidden",
+                "apple_news_is_preview",
+                "apple_news_is_sponsored",
+                "apple_news_maturity_rating"
+            ]
+        }
+    }
 }

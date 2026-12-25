@@ -61,6 +61,16 @@ final class Articles
     }
 
     /**
+     * Whether some article already stands for this one at Apple.
+     *
+     * @since next
+     */
+    public static function hasAppleId(string $appleId): bool
+    {
+        return DB::table(self::TABLE)->where('apple_id', $appleId)->exists();
+    }
+
+    /**
      * Keeps these values about an article, leaving the rest as they are.
      *
      * @param  array<string, mixed>  $values  by column

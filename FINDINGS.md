@@ -78,3 +78,15 @@ Teme's list of notice kinds is built before the plugin is enabled. A real site i
 
 - Issue: temecms/teme#1772
 - Until it's fixed: the tests that need notices start a fresh request after enabling, in `tests/Support/Told.php`.
+
+## 12. A term's slug can't be read from its ID
+
+The import says which term a WordPress one became by ID; everything the plugin compares uses slugs.
+
+- Issue: temecms/teme#1773
+- Until it's fixed: the original's automation rules aren't brought, and the import's report says to make them again.
+
+## 13. An importer can't write the plugin's term and type settings
+
+- Issue: temecms/teme#1774
+- Until it's fixed: the content types and the excluded categories aren't brought, and the report says so.
