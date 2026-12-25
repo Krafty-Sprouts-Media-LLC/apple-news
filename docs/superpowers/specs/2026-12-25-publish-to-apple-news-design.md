@@ -1,0 +1,258 @@
+# Publish to Apple News for Teme: design
+
+Status: draft, waiting for approval.
+
+## What it's for
+
+A Teme site with an approved Apple News channel publishes its articles there without anyone copying them over. Publishing, updating and unpublishing in Teme does the same on Apple News, and the editor shows where each article stands.
+
+It is for any Teme site, so someone who has never seen the plugin must be able to set it up from its own screens.
+
+The guide for what it does is the WordPress plugin Publish To Apple News (alleyinteractive/apple-news 2.9.2, itself from Beezwax). None of its code is copied.
+
+## Decided by the maintainer
+
+- Built fresh for Teme, not ported.
+- For any Teme site.
+- Native to Teme: its contracts, settings, editor panel, area, lists and jobs. Nothing WordPress-shaped is carried over.
+- Proper file headers, comments and `@since` tags throughout (see Code standards).
+- The two missing parts of Teme are filed and waited for, not worked around.
+
+## Goals
+
+- Publish, update and remove articles, by themselves or by hand.
+- Turn Teme's article blocks into good Apple News Format, and say plainly what was left out.
+- Never post an article twice, and never claim it is live when Apple hasn't said so.
+- Bring existing Apple article IDs across from WordPress.
+
+## Not in the first version
+
+- Several looks per site (the original's themes), and a look per category. The first version has one look.
+- Editing Apple's JSON by hand.
+- Recipes, podcasts, maps, pull quotes, and videos as the cover.
+- Copying the original's 150 or so design options.
+- Paid articles (`isPaid`): not in Apple's current documentation.
+- Editing or posting anything from Apple News back to Teme.
+
+## What would make it a failure
+
+- An article taken down in Teme that stays on Apple News with nobody told.
+- Duplicate articles.
+- A setup only a developer can finish.
+
+## Constraints
+
+- Teme's contracts only, no Composer libraries.
+- **temecms/teme#1762**: no `DELETE` request, so an article can't be removed at Apple.
+- **temecms/teme#1763**: no addresses for pictures, audio and video inside an article.
+- Everything else is built and tested first. No release is tagged until both are in Teme, and `requires.teme` then names the version that has them.
+- Three smaller gaps, to be filed. The plugin is safe without them, so the release doesn't wait:
+  - **An article's own field can't list the channel's sections.** The manifest's schema allows `"choices": "plugin"` under `searchSection`; Teme's validator refuses it. Until fixed, sections come from rules only.
+  - **Some changes to a live article aren't announced.** Quick edit can put a new title, slug or date live and announces only changed terms. Until fixed, such a change reaches Apple at the next publish or Send now.
+  - **A published article's terms and byline can't be read.** `draft()` gives the working copy's terms, leaves out credited people with no account, and then looks the same as crediting the owner. Until fixed, see Categories and Byline under Sending.
+- Until then each sits behind one class, so adopting the real contract changes one place. Pictures in the body are recorded as left out, and a removal is recorded as "Still on Apple News".
+- Apple fetches pictures from the site's public address. A site on a local address can send words, but Apple can't load its pictures.
+
+## Approaches
+
+1. **Fresh, from Teme's blocks to Apple's components (chosen).** Little code, and fits Teme's screens. Apple's odd cases have to be found by testing.
+2. **Port the original.** Years of fixes, but it reads WordPress HTML, its screens and storage would be rewritten anyway, and the plugin would have to be GPLv3 or later.
+
+## Names
+
+Package `krafty-sprouts/apple-news`, code `apple-news`, label "Publish to Apple News", PHP namespace `KraftySprouts\AppleNews`, licence GPL-2.0-or-later. Not affiliated with Apple, and the README says so.
+
+## Setting it up
+
+The plugin has its own area, "Apple News", with the pages Articles and Rules, and Settings last.
+
+| Setting | Kind | Default |
+|---|---|---|
+| Channel ID | text | |
+| API key ID | text | |
+| API key secret | secret | |
+| Content types | types, several | Posts |
+| Send when published | yes/no | on |
+| Update when changed | yes/no | on |
+| Remove when unpublished, trashed, deleted or made private | yes/no | on |
+| Never send these categories | category terms, several | none |
+| When part of an article can't be sent | send without it / don't send | send without it |
+| Body, heading fonts | select of fonts Apple has | Apple's system fonts |
+| Body size; text, heading, link and background colours | number, colours | plain, readable defaults |
+| Show byline / date / excerpt / featured image | yes/no each | on |
+| Text at the end of each article | text | empty |
+
+Buttons: **Check connection** (reads the channel, says its name, and refreshes its sections) and **Send existing articles** (asks first; works through published articles of the chosen types that were never sent, in small runs).
+
+The section for articles no rule matches is set on the Rules page, as the "everything else" rule, because a settings select can't take its choices from a plugin. Without one, the channel's own default is used.
+
+Dark mode is left to Apple, which adapts colours by itself.
+
+## Rules
+
+A rule says: articles in these categories or tags get this section, and optionally "sponsored", "made with AI", or never sent. Rules are records in the area, each with a form and an order number. All matching rules' sections are used together; for the other values the first matching rule that sets one wins. What someone sets on the article itself wins over every rule, except that a "never" from any rule or excluded category is only overridden by "always" on the article.
+
+Sections are chosen by name from the list the last connection check brought.
+
+## In the editor
+
+Fields in the side panel, "Apple News", kept with the article:
+
+- Send to Apple News: follow the settings / always / never
+- Section: follow the rules, or one section (once Teme allows it)
+- Audience: not set / kids / general / mature
+- Hidden from feeds, Sponsored, Preview only, Made with AI
+
+A panel shows where it stands:
+
+    Live on Apple News
+      Last sent      25/12/2026, 14:20
+      Section        Politics
+      Left out       1 custom HTML block
+      Address        https://apple.news/...
+    [ Send now ]  [ Remove ]  [ Check status ]
+
+Send now sends the **published** version, never the draft; for an unpublished article it says to publish first.
+
+Two permissions:
+
+- **Publish to Apple News** (editors and authors): the panel and the list action, for articles they may edit.
+- **Manage Apple News** (editors): the area, with everyone's articles and the rules.
+
+Settings stay with whoever manages plugins.
+
+The content list gets an "Apple News" column with the state, and "Send to Apple News" for one or many rows. Teme shows that action to everyone who may edit, so the job itself checks the permission and refuses.
+
+The panel is on Posts and Pages, because a manifest must name a panel's types. Another chosen type still gets the fields, the column and the list action.
+
+## States
+
+| State | Meaning |
+|---|---|
+| Not sent | Never sent |
+| Removed | Taken off by someone here; not sent again by itself |
+| Processing | Apple has it and hasn't finished |
+| Live | Apple says it is live |
+| Live, not updated | It is on Apple News, but a rule, category or type now says never, so it gets no updates |
+| Refused | Apple or the plugin refused it, with the reason in plain words |
+| Not sure | A create got no answer, so it may or may not have arrived |
+| Still on Apple News | It should be gone, and removing it hasn't worked yet |
+| Taken down | Apple took it down |
+
+Teme's own screens show a waiting job; the plugin doesn't record one, since Teme doesn't say when a waiting job is cancelled.
+
+## Sending
+
+**What sends an article by itself**
+
+| What happens | Result |
+|---|---|
+| Published for the first time | created, when "Send when published" is on |
+| Changed, and on Apple News | updated, when "Update when changed" is on |
+| Changed, and never sent | nothing: fixing an old article never posts it. "Always" on the article does |
+| Unpublished, trashed or private, then public again | created again, if it was on Apple News before |
+| Removed by hand | nothing, until someone presses Send now |
+| Categories or tags changed on a live article | updated, like any change |
+| Imported | nothing |
+
+**The steps**
+
+1. A hook (`ContentPublished`, `ContentRestored`, `ContentVisibilityChanged` to public, `TermAssigned`) queues `send-article`. It only decides and queues.
+2. The job takes the article's own lock, a row in the plugin's table that expires, so two jobs never send one article at once. It checks the article is still public.
+3. It works out the options: the article's own, then rules, then settings. "Never" stops here. An article already on Apple News becomes "Live, not updated" and is left there for a person to remove; nothing is taken down as a side effect of changing a rule.
+4. It builds the document and a checksum of the document and metadata. The same checksum as last time sends nothing.
+5. No Apple ID: it records "create started", then creates. Otherwise it reads the article for its current revision, then updates.
+6. It keeps Apple's ID, revision, address and state, and what was left out.
+
+A job that finds "create started" and no answer, because the last run was cut off, becomes Not sure rather than creating again.
+
+**Categories.** They are read as the person the job runs for. When the published version is the working copy, they are the article's. When there are unpublished changes, the ones kept from the last send are used. When they can't be known, the article isn't sent: Refused, "Couldn't check this article's categories". An excluded article is never sent by accident.
+
+**Byline.** It names the accounts the article credits. When none can be read, the byline is left out rather than guessed, and listed as left out. That includes articles credited to their owner, so many articles have no byline until Teme gives the published one.
+
+Every five minutes a schedule asks Apple about articles still processing, and stops asking after a day.
+
+**What Apple answers**
+
+- **Wrong revision** (400 or 409): read again and update once more, then Refused.
+- **Not found on update**: it was deleted at Apple, on purpose as far as we know. It becomes Removed, and isn't posted again by itself.
+- **202 on update**: Apple optimised the article and didn't apply the update. Say so; don't retry.
+- **429**: queue again after `Retry-After`, up to a day.
+- **5xx or no answer on update, read or removal**: the job's ordinary retries.
+- **No answer on create**: Not sure, never retried alone. Teme doesn't say whether the request left, so this can also show when it never did. The panel offers Send again and says it may make a second copy.
+- **Duplicate, title too long (over 200), only preview allowed, wrong key**: Refused, with a sentence saying what to do. A wrong key or clock also sends a notice to the people who manage plugins, once until a request works again.
+
+## Removing
+
+`ContentUnpublished`, `ContentTrashed`, `ContentDeleted` and `ContentVisibilityChanged` (away from public) queue `remove-article`, under the same lock. The Apple ID is kept until Apple confirms (204, or not found). When it can't be removed, the article stays listed as "Still on Apple News", with its last known title, and the people who may manage Apple News get a notice.
+
+Before sending or removing, a job checks what the article is now, so publishing and unpublishing quickly ends in the right place whatever order the jobs run in.
+
+## Talking to Apple
+
+Host `news-api.apple.com`, agreed when the plugin is enabled. Requests are signed with HHMAC: HMAC-SHA256 over method, address, date, then content type and body for a POST, keyed with the base64-decoded secret. The multipart body is built by the plugin and sent with `postRaw`, because the exact bytes are signed. Secrets never reach a log, a job's payload or an error message.
+
+## From Teme's blocks to Apple's
+
+| Teme | Apple |
+|---|---|
+| Title, excerpt, byline, date | title, intro, byline (names, with the date) |
+| Featured image | header photo and thumbnail |
+| Paragraphs, lists, bold, links and so on | body, as Apple's HTML; neighbours joined into one body |
+| Task list | list with ☐ and ☑ |
+| Heading 2 to 4 | heading2 to heading4 |
+| Quote | quote |
+| Table | htmltable |
+| Code, snippet | body with `pre` and `code` |
+| Callout | container with a background |
+| Divider | divider |
+| Button | link_button |
+| Image, gallery | photo with caption, gallery (needs #1763) |
+| Audio, video | audio, video (needs #1763) |
+| Embed: YouTube, Vimeo, Dailymotion | embedwebvideo |
+| Embed: X, Instagram, Facebook, TikTok | tweet, instagram, facebook_post, tiktok |
+| Any other embed | a link to it |
+| Custom HTML, imported blocks, other plugins' cards, anything unknown | left out and listed |
+
+Links to other articles are stored by ID; each becomes its public address, or plain text when it isn't public. Only the HTML tags Apple accepts are ever written, built from the blocks and escaped, never copied from the article.
+
+The document names format version 1.31, uses the item's ID as its identifier, and gives the article's address as the canonical one.
+
+Each block type has its own small converter, so one can be tested or added alone.
+
+## What it keeps
+
+- `apple_news_articles`: item ID, title, Apple ID, revision, address, state, reason, what was left out, the categories and tags last used, checksum, whether it was removed by hand, the lock, when sent.
+- `apple_news_rules`: the rules and their order.
+- `apple_news_sections`: the channel's sections, by name.
+
+Choices made on an article are kept with the article by Teme, not in these tables.
+
+## Coming from WordPress
+
+Declared to Teme's import: the options `apple_news_settings` and `apple_news_automation`, and the original's `apple_news_*` values on posts and pages. Brought across: the channel and key, the automatic choices, each article's Apple ID, address and options, and category rules for sections, sponsored and AI. An imported article with an Apple ID is updated, not posted again. Looks aren't brought. An article the original marked as deleted comes across as Removed. A section chosen on one article waits for Teme to allow that field, and is counted in the report. An import from a file carries no options, and one started from the command line has no person to save settings for, so the report says the key and rules must be entered by hand.
+
+An imported article isn't sent just because it was imported.
+
+## Code standards
+
+- Every PHP file opens with Teme's file header, before `declare(strict_types=1)`: one to three sentences on what the file is for, `@package krafty-sprouts/apple-news`, `@since`, `@license GPL-2.0-or-later`. No author, year or copyright.
+- Every class has a docblock saying what it is for. Every public method, constant and property says what it does or answers, with `@since`. A later change adds its own `@since` line.
+- `@since` is the plugin's version. While a release is being built it reads `@since next`, replaced with the version when the release is prepared.
+- Comments say why, not what: an Apple rule, with where it is documented, or a Teme limit, with its issue.
+- Every word a person sees goes through `__()`.
+- Pint, PHPStan and Pest, as Teme uses them. A test checks that no file lacks its header.
+
+## Testing
+
+- Test-first, with Teme's testing kit against the database `apple_news_test`, from the local Teme site, as the workshop's rules say.
+- Converters: a document in, exact Apple JSON out, for every row above.
+- Signing: checked against a fixed key, date and body worked out separately.
+- Each answer from Apple listed above, using the kit's fake outbound door. No test reaches Apple.
+- Someone without the permission can't send or remove, from the list action included.
+- Every row of "What sends an article by itself", two jobs at once, and a run cut off after "create started".
+- Before release: a real run against an approved channel, with Preview only on, from a site Apple can reach. That needs a channel and is the maintainer's to arrange.
+
+## Left to the builder
+
+File layout, the exact wording of messages, which Apple system fonts to list, the default colours, and how many articles each run of Send existing articles takes.
