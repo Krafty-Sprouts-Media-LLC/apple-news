@@ -16,7 +16,7 @@ The guide for what it does is the WordPress plugin Publish To Apple News (alleyi
 - For any Teme site.
 - Native to Teme: its contracts, settings, editor panel, area, lists and jobs. Nothing WordPress-shaped is carried over.
 - Proper file headers, comments and `@since` tags throughout (see Code standards).
-- The two missing parts of Teme are filed and waited for, not worked around.
+- No workarounds. Whatever Teme lacks is filed on Teme's list, and the code keeps a marked place, naming the issue, where the real thing will fit.
 
 ## Goals
 
@@ -43,15 +43,25 @@ The guide for what it does is the WordPress plugin Publish To Apple News (alleyi
 ## Constraints
 
 - Teme's contracts only, no Composer libraries.
-- **temecms/teme#1762**: no `DELETE` request, so an article can't be removed at Apple.
-- **temecms/teme#1763**: no addresses for pictures, audio and video inside an article.
-- Everything else is built and tested first. No release is tagged until both are in Teme, and `requires.teme` then names the version that has them.
-- Three smaller gaps, filed as temecms/teme#1764, #1765 and #1766. The plugin is safe without them, so the release doesn't wait:
-  - **An article's own field can't list the channel's sections.** The manifest's schema allows `"choices": "plugin"` under `searchSection`; Teme's validator refuses it. Until fixed, sections come from rules only.
-  - **Some changes to a live article aren't announced.** Quick edit can put a new title, slug or date live and announces only changed terms. Until fixed, such a change reaches Apple at the next publish or Send now.
-  - **A published article's terms and byline can't be read.** `draft()` gives the working copy's terms, leaves out credited people with no account, and then looks the same as crediting the owner. Until fixed, see Categories and Byline under Sending.
-- Until then each sits behind one class, so adopting the real contract changes one place. Pictures in the body are recorded as left out, and a removal is recorded as "Still on Apple News".
 - Apple fetches pictures from the site's public address. A site on a local address can send words, but Apple can't load its pictures.
+
+**What Teme lacks.** Each is filed, and none is worked around. Until Teme has it, the plugin does without and says so.
+
+| Issue | Missing | Until then |
+|---|---|---|
+| temecms/teme#1762 | A `DELETE` request | An article that should be gone is "Still on Apple News" |
+| temecms/teme#1763 | Addresses of pictures, audio and video in an article | They are left out and listed |
+| temecms/teme#1764 | An article's field listing the channel's sections | Sections come from rules |
+| temecms/teme#1765 | Hearing a live change made in quick edit | Apple gets it at the next publish or Send now |
+| temecms/teme#1766 | A published article's categories and byline | No byline. An article with unpublished changes waits, because its published categories aren't known |
+| temecms/teme#1767 | A permission on a list action | Everyone who may edit sees the button; the job refuses those without the permission |
+| temecms/teme#1768 | A panel on every content type | The panel is on Posts and Pages |
+| temecms/teme#1769 | A setting listing the channel's sections | Articles no rule matches go to the channel's own default section |
+| temecms/teme#1770 | Whether a failed request ever left | A create with no answer is "Not sure" |
+
+In the code, each place reads `Teme gap: temecms/teme#<number>`, with one sentence on what goes there. A test checks that every marker is in `FINDINGS.md` and every open gap there has its marker, so none is forgotten when Teme catches up.
+
+No release is tagged until #1762 and #1763 are in Teme. `requires.teme` then names the version that has them.
 
 ## Approaches
 
@@ -79,12 +89,12 @@ The plugin has its own area, "Apple News", with the pages Articles and Rules, an
 | When part of an article can't be sent | send without it / don't send | send without it |
 | Body, heading fonts | select of fonts Apple has | Apple's system fonts |
 | Body size; text, heading, link and background colours | number, colours | plain, readable defaults |
-| Show byline / date / excerpt / featured image | yes/no each | on |
+| Show date / excerpt / featured image | yes/no each | on |
 | Text at the end of each article | text | empty |
 
 Buttons: **Check connection** (reads the channel, says its name, and refreshes its sections) and **Send existing articles** (asks first; works through published articles of the chosen types that were never sent, in small runs).
 
-The section for articles no rule matches is set on the Rules page, as the "everything else" rule, because a settings select can't take its choices from a plugin. Without one, the channel's own default is used.
+Articles no rule matches go to the channel's own default section.
 
 Dark mode is left to Apple, which adapts colours by itself.
 
@@ -99,7 +109,7 @@ Sections are chosen by name from the list the last connection check brought.
 Fields in the side panel, "Apple News", kept with the article:
 
 - Send to Apple News: follow the settings / always / never
-- Section: follow the rules, or one section (once Teme allows it)
+- Section: once Teme allows it (#1764)
 - Audience: not set / kids / general / mature
 - Hidden from feeds, Sponsored, Preview only, Made with AI
 
@@ -123,7 +133,7 @@ Settings stay with whoever manages plugins.
 
 The content list gets an "Apple News" column with the state, and "Send to Apple News" for one or many rows. Teme shows that action to everyone who may edit, so the job itself checks the permission and refuses.
 
-The panel is on Posts and Pages, because a manifest must name a panel's types. Another chosen type still gets the fields, the column and the list action.
+The panel is on Posts and Pages (#1768). Another chosen type still gets the fields, the column and the list action.
 
 ## States
 
@@ -166,9 +176,9 @@ Teme's own screens show a waiting job; the plugin doesn't record one, since Teme
 
 A job that finds "create started" and no answer, because the last run was cut off, becomes Not sure rather than creating again.
 
-**Categories.** They are read as the person the job runs for. When the published version is the working copy, they are the article's. When there are unpublished changes, the ones kept from the last send are used. When they can't be known, the article isn't sent: Refused, "Couldn't check this article's categories". An excluded article is never sent by accident.
+**Categories.** They are read as the person the job runs for, and only when the published version is also the working copy, because then they are the published ones. Otherwise the article isn't sent: Refused, with the reason. An excluded article is never sent by accident.
 
-**Byline.** It names the accounts the article credits. When none can be read, the byline is left out rather than guessed, and listed as left out. That includes articles credited to their owner, so many articles have no byline until Teme gives the published one.
+**Byline.** Left out until Teme gives the published one (#1766). What a plugin can read today misses people without an account, so a byline built from it could name the wrong person.
 
 Every five minutes a schedule asks Apple about articles still processing, and stops asking after a day.
 
@@ -179,7 +189,7 @@ Every five minutes a schedule asks Apple about articles still processing, and st
 - **202 on update**: Apple optimised the article and didn't apply the update. Say so; don't retry.
 - **429**: queue again after `Retry-After`, up to a day.
 - **5xx or no answer on update, read or removal**: the job's ordinary retries.
-- **No answer on create**: Not sure, never retried alone. Teme doesn't say whether the request left, so this can also show when it never did. The panel offers Send again and says it may make a second copy.
+- **No answer on create**: Not sure, never retried alone. Teme doesn't say whether the request left (#1770), so this can also show when it never did. The panel offers Send again and says it may make a second copy.
 - **Duplicate, title too long (over 200), only preview allowed, wrong key**: Refused, with a sentence saying what to do. A wrong key or clock also sends a notice to the people who manage plugins, once until a request works again.
 
 ## Removing
@@ -196,7 +206,7 @@ Host `news-api.apple.com`, agreed when the plugin is enabled. Requests are signe
 
 | Teme | Apple |
 |---|---|
-| Title, excerpt, byline, date | title, intro, byline (names, with the date) |
+| Title, excerpt, date | title, intro, byline (the date; names need #1766) |
 | Featured image | header photo and thumbnail |
 | Paragraphs, lists, bold, links and so on | body, as Apple's HTML; neighbours joined into one body |
 | Task list | list with ☐ and ☑ |
@@ -222,7 +232,7 @@ Each block type has its own small converter, so one can be tested or added alone
 
 ## What it keeps
 
-- `apple_news_articles`: item ID, title, Apple ID, revision, address, state, reason, what was left out, the categories and tags last used, checksum, whether it was removed by hand, the lock, when sent.
+- `apple_news_articles`: item ID, title, Apple ID, revision, address, state, reason, what was left out, checksum, whether it was removed by hand, the lock, when sent.
 - `apple_news_rules`: the rules and their order.
 - `apple_news_sections`: the channel's sections, by name.
 

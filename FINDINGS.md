@@ -1,5 +1,7 @@
 # Findings: where Teme got in the way
 
+None is worked around. In the code, `Teme gap: temecms/teme#<number>` marks where each will fit. When one is fixed, write `Fixed in Teme <version>` on its Issue line and take its marker out.
+
 ## 1. No DELETE request through the outbound door
 
 Apple News removes an article only with `DELETE /articles/{articleId}`. `OutboundHttp` has GET and POST only.
@@ -33,4 +35,32 @@ The manifest's schema allows `"choices": "plugin"` on a `searchSection` field; `
 `ItemBody` has neither. `draft()` gives the working copy's terms, and leaves out credited people with no account.
 
 - Issue: temecms/teme#1766
-- Until it's fixed: terms are used only when they are known to be the published ones, and a byline that can't be read is left out.
+- Until it's fixed: no byline is sent, and an article with unpublished changes isn't sent.
+
+## 6. A list action has no permission
+
+Everyone who may edit an item sees the button.
+
+- Issue: temecms/teme#1767
+- Until it's fixed: the job refuses people without the plugin's permission.
+
+## 7. A panel can't be on every content type
+
+`editorPanels[].types` must name each type.
+
+- Issue: temecms/teme#1768
+- Until it's fixed: the panel is on Posts and Pages.
+
+## 8. A settings select can't take its choices from the plugin
+
+`OffersSettingChoices` serves `switches` alone.
+
+- Issue: temecms/teme#1769
+- Until it's fixed: articles no rule matches go to the channel's own default section.
+
+## 9. A failed request doesn't say whether it left
+
+`RequestFailed` is the same for a refused connection and a timeout.
+
+- Issue: temecms/teme#1770
+- Until it's fixed: a create with no answer is "Not sure" and is never retried alone.

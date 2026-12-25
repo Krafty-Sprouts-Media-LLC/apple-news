@@ -16,6 +16,7 @@
 - Only `Teme\Contracts\…`; no `App\…`, no Composer libraries. `Illuminate\Support\Facades\DB` only in `src/Store/`.
 - Every PHP file opens with the header (purpose, `@package krafty-sprouts/apple-news`, `@since next`, `@license GPL-2.0-or-later`) before `declare(strict_types=1)`. Every class has a docblock; every public member has one with `@since next`. Comments say why.
 - Words a person sees go through `__()`.
+- No workarounds. Where Teme lacks something, the code has a comment `Teme gap: temecms/teme#<n>` with a sentence on what goes there, and the plugin does without.
 - Never a real key in a file or test. No test reaches Apple.
 - Tests run from `the Teme checkout` with `DB_DATABASE=apple_news_test`, after checking that `bootstrap/cache/config.php` doesn't exist and that `config:show database.connections.pgsql.database` prints `apple_news_test`. One run at a time. Never run Teme's own suite.
 - Commit after every task, Conventional Commits.
@@ -54,14 +55,15 @@
 **Interfaces — produces:**
 - `Options::__construct(SettingsReader, SecretReader)`; `GROUP = 'plugin.apple-news'`; `ready(): bool`, `channel(): string`, `keyId(): string`, `secret(): string`, `covers(string $type): bool`, `types(): list<string>`, `excluded(): list<string>`, `sendsNew()`, `updates()`, `removes()`, `needsWhole(): bool`, `look(): Look`.
 - `enum State: string` — `NotSent, Removed, Processing, Live, NotUpdated, Refused, NotSure, StillThere, TakenDown`.
-- `Article` readonly: `itemId, title, appleId, revision, address, State state, reason, list<string> leftOut, ?array terms, checksum, bool removedByHand, bool wasSent, ?sentAt`.
+- `Article` readonly: `itemId, title, appleId, revision, address, State state, reason, list<string> leftOut, checksum, bool removedByHand, bool wasSent, ?sentAt`.
 - `Articles` static: `get(string $itemId): ?Article`, `getMany(list): array`, `change(string $itemId, array $values): void` (upsert), `lock(string $itemId, int $seconds = 120): ?string` (token, or null when held), `unlock(string $itemId, string $token): void`, `processing(int $limit): list<Article>`, `page(...)`.
 - `Rule` readonly: `id, order, categories, tags (slugs), section, ?bool sponsored, ?bool ai, bool never`; `Rules::all(): list<Rule>`, `save`, `delete`, `get`.
 - `Sections::replace(list<array{id,name,default}>)`, `all()`.
 
-Settings keys: `channel_id`, `key_id`, `key_secret` (secret), `types` (default `["post"]`), `excluded` (term, category, multiple), `send_new`, `send_updates`, `send_removals` (true), `needs_whole` (select `send`/`hold`, default `send`), `body_font`, `heading_font`, `body_size` (18, 12–30), `text_color`, `heading_color`, `link_color`, `background_color`, `show_byline`, `show_date`, `show_excerpt`, `show_image` (true), `ending`.
+Settings keys: `channel_id`, `key_id`, `key_secret` (secret), `types` (default `["post"]`), `excluded` (term, category, multiple), `send_new`, `send_updates`, `send_removals` (true), `needs_whole` (select `send`/`hold`, default `send`), `body_font`, `heading_font`, `body_size` (18, 12–30), `text_color`, `heading_color`, `link_color`, `background_color`, `show_date`, `show_excerpt`, `show_image` (true), `ending`.
 
 - [ ] Write `PackageTest`: the plugin enables; its settings save; every `src`, `tests` and `database` PHP file has a header with the three tags before `declare(strict_types=1)`; every public method under `src` has a docblock with `@since`.
+- [ ] Add to `PackageTest`: the set of `Teme gap: temecms/teme#<n>` markers under `src` and in `FINDINGS.md`'s open entries is the same. It is skipped until Task 8, when the last marker is in.
 - [ ] Write `StoreTest`: `change` then `get` round-trips every field; a second `lock` answers null; an expired lock can be taken; `unlock` with the wrong token leaves it held.
 - [ ] Create the database `apple_news_test`, run the two guards, run TEST. Expected: FAIL, no manifest.
 - [ ] Write the package, migration, `Options` and `Store`. `lock` is one conditional UPDATE, so two workers can't both win.
@@ -103,7 +105,7 @@ Signing: `METHOD . url . date . contentType . body`, HMAC-SHA256 with the base64
 
 **Interfaces — produces:**
 - `Look` readonly, from the settings; `styles(): array`, `textStyles(): array`, `layout(): array`.
-- `ArticleBuilder::build(ItemBody $body, ItemCard $card, Look $look, ?string $byline, bool $ai): Built`; `Built` readonly: `array document`, `list<string> leftOut`.
+- `ArticleBuilder::build(ItemBody $body, ItemCard $card, Look $look, bool $ai): Built`; `Built` readonly: `array document`, `list<string> leftOut`.
 
 The document has `version` "1.31", `identifier` the item's ID, `title`, `language`, `layout`, `components`, `componentTextStyles`, `metadata.canonicalURL`, `metadata.thumbnailURL`, `metadata.contentGenerationType` "AI" when set.
 
@@ -116,10 +118,10 @@ The document has `version` "1.31", `identifier` the item's ID, `title`, `languag
 
 **Interfaces — produces:**
 - `Choices` readonly: `send` (`follow|always|never`), `audience`, `hidden`, `sponsored`, `preview`, `ai`; `Choices::from(array $own)`.
-- `Facts::of(string $itemId, string $revisionId, string $personId, ?Article $kept): array{terms: ?array, byline: ?string}`; `terms` null when they can't be known.
+- `Facts::terms(string $itemId, string $publishedRevisionId, string $personId): ?array`: slugs by taxonomy when the working revision is the published one, else null.
 - `Decision::of(Choices, array $terms, list<Rule>, Options): Decision` readonly: `bool send`, `string why`, `list<string> sections`, `array metadata`, `bool ai`.
 
-- [ ] Write tests: the article beats rules; first rule wins for sponsored and AI; sections of all matching rules, once each; "never" by rule and by excluded category; "always" beats both; a rule with no terms is "everything else" and gives its section only when no other did; unpublished changes use the kept terms; none kept gives null; an unset boolean is left out of the metadata.
+- [ ] Write tests: the article beats rules; first rule wins for sponsored and AI; sections of all matching rules, once each; "never" by rule and by excluded category; "always" beats both; unpublished changes give null; a person who may not read the item gives null; an unset boolean is left out of the metadata.
 - [ ] Run: FAIL. Implement. Run: PASS. Commit `feat: decide what goes to Apple News`.
 
 ### Task 6: Sending
@@ -146,7 +148,7 @@ The document has `version` "1.31", `identifier` the item's ID, `title`, `languag
 
 Permissions `publish` (editor, author) and `manage` (editor). Panel `status` on post and page with actions Send now, Remove, Check status. Fields under `searchSection`, placement `side`, types `["*"]`. Column `state`, a badge. Area pages `articles` (read-only record, `item: true`, filter by state, row action Remove) and `rules`.
 
-- [ ] Write tests: the panel's words and tone for each state; an author can't open the area; a rule saves, comes back and is ordered; a rule with an unknown section is refused; the column answers for a page of rows with one query; the section choices come from `Sections`.
+- [ ] Write tests: the panel's words and tone for each state; an author can't open the area; a rule saves, comes back and is ordered; a rule with an unknown section, or with no category or tag, is refused; the column answers for a page of rows with one query; the section choices come from `Sections`.
 - [ ] Run: FAIL. Implement. Run: PASS. Commit `feat: the panel, the list column and the area`.
 
 ### Task 9: Coming from WordPress
