@@ -4,7 +4,9 @@
  * Counts the notices of one kind that reached people, by their subject.
  *
  * @package krafty-sprouts/apple-news
+ *
  * @since   next
+ *
  * @license GPL-2.0-or-later
  */
 

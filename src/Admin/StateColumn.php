@@ -4,7 +4,9 @@
  * The Apple News column in the content lists.
  *
  * @package krafty-sprouts/apple-news
+ *
  * @since   next
+ *
  * @license GPL-2.0-or-later
  */
 

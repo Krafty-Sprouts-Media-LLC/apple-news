@@ -4,7 +4,9 @@
  * The channel's sections, as Apple last listed them.
  *
  * @package krafty-sprouts/apple-news
+ *
  * @since   next
+ *
  * @license GPL-2.0-or-later
  */
 

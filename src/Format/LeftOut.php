@@ -4,7 +4,9 @@
  * Counts what couldn't be sent, for the person to read.
  *
  * @package krafty-sprouts/apple-news
+ *
  * @since   next
+ *
  * @license GPL-2.0-or-later
  */
 

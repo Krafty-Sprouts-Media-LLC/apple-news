@@ -4,7 +4,9 @@
  * Apple's News API: the calls this plugin makes, and what each answer means.
  *
  * @package krafty-sprouts/apple-news
+ *
  * @since   next
+ *
  * @license GPL-2.0-or-later
  */
 

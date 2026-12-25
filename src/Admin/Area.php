@@ -4,7 +4,9 @@
  * The plugin's own area: every article on Apple News, and the rules.
  *
  * @package krafty-sprouts/apple-news
+ *
  * @since   next
+ *
  * @license GPL-2.0-or-later
  */
 
@@ -193,18 +195,26 @@ final readonly class Area implements OffersFieldChoices, PluginArea
         return implode(' · ', array_filter([
             $rule->never ? __('Never sent') : '',
             $rule->section === null ? '' : ($sections[$rule->section] ?? __('A section that is gone')),
-            match ($rule->sponsored) { true => __('Sponsored'), false => __('Not sponsored'), null => '' },
-            match ($rule->ai) { true => __('Made with AI'), false => __('Not made with AI'), null => '' },
+            match ($rule->sponsored) {
+                true => __('Sponsored'), false => __('Not sponsored'), null => ''
+            },
+            match ($rule->ai) {
+                true => __('Made with AI'), false => __('Not made with AI'), null => ''
+            },
         ]));
     }
 
     private static function word(?bool $decided): string
     {
-        return match ($decided) { true => 'yes', false => 'no', null => 'unset' };
+        return match ($decided) {
+            true => 'yes', false => 'no', null => 'unset'
+        };
     }
 
     private static function decided(mixed $word): ?bool
     {
-        return match ($word) { 'yes' => true, 'no' => false, default => null };
+        return match ($word) {
+            'yes' => true, 'no' => false, default => null
+        };
     }
 }

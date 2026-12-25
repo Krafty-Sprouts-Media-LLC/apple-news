@@ -4,7 +4,9 @@
  * Teme's cards that hold words: callouts, buttons, code, questions and steps.
  *
  * @package krafty-sprouts/apple-news
+ *
  * @since   next
+ *
  * @license GPL-2.0-or-later
  */
 

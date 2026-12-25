@@ -4,7 +4,9 @@
  * Asks Apple about the one article a person is looking at.
  *
  * @package krafty-sprouts/apple-news
+ *
  * @since   next
+ *
  * @license GPL-2.0-or-later
  */
 

@@ -4,7 +4,9 @@
  * The one thing taking an article down needs from Apple.
  *
  * @package krafty-sprouts/apple-news
+ *
  * @since   next
+ *
  * @license GPL-2.0-or-later
  */
 

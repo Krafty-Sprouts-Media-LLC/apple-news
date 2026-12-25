@@ -4,7 +4,9 @@
  * Writes the small set of HTML tags Apple News accepts, from Teme's document.
  *
  * @package krafty-sprouts/apple-news
+ *
  * @since   next
+ *
  * @license GPL-2.0-or-later
  */
 

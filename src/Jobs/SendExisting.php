@@ -4,7 +4,9 @@
  * Queues every published article that was never sent.
  *
  * @package krafty-sprouts/apple-news
+ *
  * @since   next
+ *
  * @license GPL-2.0-or-later
  */
 

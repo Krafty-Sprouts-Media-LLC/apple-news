@@ -4,7 +4,9 @@
  * One article's standing on Apple News, as the plugin keeps it.
  *
  * @package krafty-sprouts/apple-news
+ *
  * @since   next
+ *
  * @license GPL-2.0-or-later
  */
 

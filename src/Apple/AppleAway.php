@@ -4,7 +4,9 @@
  * Apple gave no answer the plugin can read.
  *
  * @package krafty-sprouts/apple-news
+ *
  * @since   next
+ *
  * @license GPL-2.0-or-later
  */
 

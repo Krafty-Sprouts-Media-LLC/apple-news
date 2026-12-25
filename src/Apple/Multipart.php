@@ -4,7 +4,9 @@
  * Builds the body of a request that carries an article.
  *
  * @package krafty-sprouts/apple-news
+ *
  * @since   next
+ *
  * @license GPL-2.0-or-later
  */
 

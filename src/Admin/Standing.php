@@ -4,7 +4,9 @@
  * Says where an article stands, in words and a tone.
  *
  * @package krafty-sprouts/apple-news
+ *
  * @since   next
+ *
  * @license GPL-2.0-or-later
  */
 

@@ -6,7 +6,9 @@
  * twice.
  *
  * @package krafty-sprouts/apple-news
+ *
  * @since   next
+ *
  * @license GPL-2.0-or-later
  */
 
@@ -14,13 +16,31 @@ declare(strict_types=1);
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use KraftySprouts\AppleNews\Apple\Client;
+use KraftySprouts\AppleNews\Format\ArticleBuilder;
+use KraftySprouts\AppleNews\Format\MediaNotYet;
+use KraftySprouts\AppleNews\Options;
+use KraftySprouts\AppleNews\Sending\Facts;
+use KraftySprouts\AppleNews\Sending\Sender;
+use KraftySprouts\AppleNews\Sending\Trouble;
 use KraftySprouts\AppleNews\Store\Articles;
 use KraftySprouts\AppleNews\Store\State;
 use KraftySprouts\AppleNews\Tests\Support\FakeApple;
+use KraftySprouts\AppleNews\Tests\Support\Plain;
 use KraftySprouts\AppleNews\Tests\Support\Told;
+use Teme\Contracts\Content\ContentReader;
+use Teme\Contracts\Content\ItemBody;
+use Teme\Contracts\Content\ItemBodyReader;
+use Teme\Contracts\Content\ItemCard;
+use Teme\Contracts\Content\ItemCardReader;
+use Teme\Contracts\Content\ReadRefused;
+use Teme\Contracts\Http\OutboundHttp;
+use Teme\Contracts\Notices\Notices;
+use Teme\Contracts\Site\SiteInfo;
 use Teme\Testing\TemeTestCase;
 
 require_once __DIR__.'/Support/FakeApple.php';
+require_once __DIR__.'/Support/Plain.php';
 require_once __DIR__.'/Support/Told.php';
 
 uses(TemeTestCase::class);
@@ -261,4 +281,26 @@ it('reads the channel’s name and sections when the connection is checked', fun
 
     expect($run->state)->toBe('finished')->and($run->message)->toContain('The Daily')
         ->and(DB::table('apple_news_sections')->pluck('name')->all())->toContain('News', 'Sport');
+});
+
+it('does not send an article that was unpublished while it was being built', function (): void {
+    $item = $this->publish('Ferries return', options: ['body' => ['x']]);
+    // Public when first read, and gone by the time the create is about to leave. No removal was
+    // queued for it, because nothing yet said it was going.
+    $bodies = Mockery::mock(ItemBodyReader::class);
+    $bodies->shouldReceive('body')->twice()->andReturnUsing(
+        fn () => new ItemBody($item, 'r-1', ['type' => 'doc', 'content' => [['type' => 'paragraph', 'content' => [['type' => 'text', 'text' => 'x']]]]], []),
+        fn () => throw new ReadRefused('Not public.'),
+    );
+    $cards = Mockery::mock(ItemCardReader::class);
+    $cards->shouldReceive('card')->andReturn(new ItemCard($item, null, null));
+    $site = Mockery::mock(SiteInfo::class, ['timeZone' => 'UTC']);
+    $http = Mockery::spy(OutboundHttp::class);
+    $options = new Options(Plain::settings(), Plain::secrets('bm90LWEtcmVhbC1zZWNyZXQ='));
+    $sender = new Sender($options, new Client($http, $options), new ArticleBuilder($cards, new MediaNotYet, $site), new Facts(Mockery::mock(ContentReader::class)), new Trouble(Mockery::mock(Notices::class)), $bodies, $cards);
+
+    expect($sender->send($item->id, '1', first: true)->done)->toBeFalse()
+        ->and(Articles::get($item->id)->creating)->toBeFalse()
+        ->and(Articles::get($item->id)->appleId)->toBeNull();
+    $http->shouldNotHaveReceived('postRaw');
 });

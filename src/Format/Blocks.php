@@ -4,7 +4,9 @@
  * Turns an article's blocks into Apple News components, in order.
  *
  * @package krafty-sprouts/apple-news
+ *
  * @since   next
+ *
  * @license GPL-2.0-or-later
  */
 

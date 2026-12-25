@@ -5,7 +5,9 @@
  * of Apple's answers becomes.
  *
  * @package krafty-sprouts/apple-news
+ *
  * @since   next
+ *
  * @license GPL-2.0-or-later
  */
 
@@ -22,10 +24,11 @@ use KraftySprouts\AppleNews\Tests\Support\Plain;
 use Teme\Contracts\Http\HttpAnswer;
 use Teme\Contracts\Http\OutboundHttp;
 use Teme\Contracts\Http\RequestFailed;
+use Teme\Testing\TemeTestCase;
 
 require_once __DIR__.'/Support/Plain.php';
 
-uses(Teme\Testing\TemeTestCase::class);
+uses(TemeTestCase::class);
 
 // 'not-a-real-secret' in base64. The expected signatures were worked out with openssl, not with this code.
 const TEST_SECRET = 'bm90LWEtcmVhbC1zZWNyZXQ=';

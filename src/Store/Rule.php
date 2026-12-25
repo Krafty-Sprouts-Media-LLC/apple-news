@@ -4,7 +4,9 @@
  * One rule: what articles in some categories or tags get on Apple News.
  *
  * @package krafty-sprouts/apple-news
+ *
  * @since   next
+ *
  * @license GPL-2.0-or-later
  */
 

@@ -4,7 +4,9 @@
  * Plain stand-ins for Teme's settings doors, for tests that need no site.
  *
  * @package krafty-sprouts/apple-news
+ *
  * @since   next
+ *
  * @license GPL-2.0-or-later
  */
 

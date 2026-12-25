@@ -4,7 +4,9 @@
  * Sends the articles a person ticked in a content list.
  *
  * @package krafty-sprouts/apple-news
+ *
  * @since   next
+ *
  * @license GPL-2.0-or-later
  */
 

@@ -59,6 +59,9 @@ The guide for what it does is the WordPress plugin Publish To Apple News (alleyi
 | temecms/teme#1769 | A setting listing the channel's sections | Articles no rule matches go to the channel's own default section |
 | temecms/teme#1770 | Whether a failed request ever left | A create with no answer is "Not sure" |
 | temecms/teme#1771 | The address of a link to a category, a person or a file | The link is sent as its words |
+| temecms/teme#1773 | A term's slug from its ID | The original's automation rules aren't imported, and the report says so |
+| temecms/teme#1774 | An importer writing type and term settings | Content types and excluded categories aren't imported, and the report says so |
+| temecms/teme#1772 | Sending a new plugin's notices in Teme's testing kit | Tests only: they start a fresh request |
 
 In the code, each place reads `Teme gap: temecms/teme#<number>`, with one sentence on what goes there. A test checks that every marker is in `FINDINGS.md` and every open gap there has its marker, so none is forgotten when Teme catches up.
 
@@ -92,6 +95,8 @@ The plugin has its own area, "Apple News", with the pages Articles and Rules, an
 | Body size; text, heading, link and background colours | number, colours | plain, readable defaults |
 | Show date / excerpt / featured image | yes/no each | on |
 | Text at the end of each article | text | empty |
+
+Saving a new channel, key ID or secret checks the connection by itself, so there is nothing else to press, and a banner says what is missing until it works.
 
 Buttons: **Check connection** (reads the channel, says its name, and refreshes its sections) and **Send existing articles** (asks first; works through published articles of the chosen types that were never sent, in small runs).
 
@@ -171,8 +176,9 @@ Teme's own screens show a waiting job; the plugin doesn't record one, since Teme
 1. A hook (`ContentPublished`, `ContentRestored`, `ContentVisibilityChanged` to public, `TermAssigned`) queues `send-article`. It only decides and queues.
 2. The job takes the article's own lock, a row in the plugin's table that expires, so two jobs never send one article at once. It checks the article is still public.
 3. It works out the options: the article's own, then rules, then settings. "Never" stops here. An article already on Apple News becomes "Live, not updated" and is left there for a person to remove; nothing is taken down as a side effect of changing a rule.
+   Hidden, sponsored and preview always go out as yes or no, because Apple keeps whatever an update leaves out.
 4. It builds the document and a checksum of the document and metadata. The same checksum as last time sends nothing.
-5. No Apple ID: it records "create started", then creates. Otherwise it reads the article for its current revision, then updates.
+5. No Apple ID: it records "create started", checks once more that the article is public, then creates. Otherwise it reads the article for its current revision, then updates.
 6. It keeps Apple's ID, revision, address and state, and what was left out.
 
 A job that finds "create started" and no answer, because the last run was cut off, becomes Not sure rather than creating again.
@@ -242,7 +248,7 @@ Choices made on an article are kept with the article by Teme, not in these table
 
 ## Coming from WordPress
 
-Declared to Teme's import: the options `apple_news_settings` and `apple_news_automation`, and the original's `apple_news_*` values on posts and pages. Brought across: the channel and key, the automatic choices, each article's Apple ID, address and options, and category rules for sections, sponsored and AI. An imported article with an Apple ID is updated, not posted again. Looks aren't brought. An article the original marked as deleted comes across as Removed. A section chosen on one article waits for Teme to allow that field, and is counted in the report. An import from a file carries no options, and one started from the command line has no person to save settings for, so the report says the key and rules must be entered by hand.
+Declared to Teme's import: the options `apple_news_settings` and `apple_news_automation`, and the original's `apple_news_*` values on posts and pages. Brought across: the channel and key, the automatic choices, each article's Apple ID, address and choices. An imported article with an Apple ID is updated, not posted again. Looks aren't brought. An article the original marked as deleted comes across as Removed. A section chosen on one article waits for Teme to allow that field, and is counted in the report. An import from a file carries no options, and one started from the command line has no person to save settings for, so the report says the key and rules must be entered by hand.
 
 An imported article isn't sent just because it was imported.
 

@@ -4,7 +4,9 @@
  * Sends one article to Apple News, or updates the copy there.
  *
  * @package krafty-sprouts/apple-news
+ *
  * @since   next
+ *
  * @license GPL-2.0-or-later
  */
 
@@ -152,6 +154,8 @@ final readonly class Sender
             $answer = $appleId === null
                 ? $this->create($itemId, $built->document, $decision->metadata)
                 : $this->update($appleId, $built->document, $decision->metadata);
+        } catch (ReadRefused) {
+            return new Outcome(false, __('The article was taken down before it was sent.'));
         } catch (AppleRefused $refused) {
             if ($appleId !== null && $refused->reason === 'NOT_FOUND') {
                 return $this->goneAtApple($itemId);
@@ -241,15 +245,21 @@ final readonly class Sender
     /**
      * @param  array<string, mixed>  $document
      * @param  array<string, mixed>  $metadata
+     *
+     * @throws ReadRefused when the article was taken down meanwhile, and nothing was sent
+     * @throws AppleRefused|AppleAway|AppleBusy
      */
     private function create(string $itemId, array $document, array $metadata): Answer
     {
-        // Noted before it leaves: if this run is cut off here, the next one knows not to create again.
+        // Noted before it leaves: if this run is cut off here, the next one knows not to create again,
+        // and an article taken down from now on has its removal queued.
         Articles::change($itemId, ['creating_at' => now()]);
 
         try {
+            // Taken down since it was read, before the note above, nothing would remove it. So ask again.
+            $this->bodies->body($itemId);
             $answer = $this->apple->create($document, $metadata);
-        } catch (AppleRefused|AppleBusy $no) {
+        } catch (AppleRefused|AppleBusy|ReadRefused $no) {
             Articles::change($itemId, ['creating_at' => null]);
 
             throw $no;
@@ -264,6 +274,8 @@ final readonly class Sender
     /**
      * @param  array<string, mixed>  $document
      * @param  array<string, mixed>  $metadata
+     *
+     * @throws AppleRefused|AppleAway|AppleBusy
      */
     private function update(string $appleId, array $document, array $metadata): Answer
     {

@@ -2,4 +2,5 @@
 /tests export-ignore
 /docs export-ignore
 /pint.json export-ignore
+/phpstan.neon export-ignore
 /.github export-ignore

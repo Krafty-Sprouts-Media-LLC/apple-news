@@ -4,7 +4,9 @@
  * Brings across what the WordPress plugin Publish To Apple News kept.
  *
  * @package krafty-sprouts/apple-news
+ *
  * @since   next
+ *
  * @license GPL-2.0-or-later
  */
 

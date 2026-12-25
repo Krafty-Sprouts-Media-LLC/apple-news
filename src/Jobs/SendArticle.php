@@ -4,7 +4,9 @@
  * Sends one article, by itself or because a person asked.
  *
  * @package krafty-sprouts/apple-news
+ *
  * @since   next
+ *
  * @license GPL-2.0-or-later
  */
 

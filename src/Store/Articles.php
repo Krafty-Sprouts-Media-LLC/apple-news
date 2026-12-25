@@ -4,7 +4,9 @@
  * The table of articles and where each stands, with a lock for each.
  *
  * @package krafty-sprouts/apple-news
+ *
  * @since   next
+ *
  * @license GPL-2.0-or-later
  */
 

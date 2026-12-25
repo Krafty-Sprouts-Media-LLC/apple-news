@@ -4,7 +4,9 @@
  * How the site's articles look on Apple News.
  *
  * @package krafty-sprouts/apple-news
+ *
  * @since   next
+ *
  * @license GPL-2.0-or-later
  */
 

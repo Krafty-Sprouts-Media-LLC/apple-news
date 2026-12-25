@@ -5,19 +5,24 @@
  * with its rules, and the banner while the plugin isn't set up.
  *
  * @package krafty-sprouts/apple-news
+ *
  * @since   next
+ *
  * @license GPL-2.0-or-later
  */
 
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\DB;
+use KraftySprouts\AppleNews\Jobs\SendChosen;
 use KraftySprouts\AppleNews\Store\Articles;
 use KraftySprouts\AppleNews\Store\Rules;
 use KraftySprouts\AppleNews\Store\Sections;
 use KraftySprouts\AppleNews\Store\State;
 use KraftySprouts\AppleNews\Tests\Support\FakeApple;
 use PHPUnit\Framework\AssertionFailedError;
+use Teme\Contracts\Jobs\JobContext;
+use Teme\Contracts\Jobs\Jobs;
 use Teme\Testing\TemeTestCase;
 
 require_once __DIR__.'/Support/FakeApple.php';
@@ -115,8 +120,8 @@ it('refuses to send chosen articles for someone without the permission', functio
     $item = $this->publish('One', options: ['body' => ['x']]);
     $this->plugin->changeSettings(FakeApple::SETTINGS);
     $payload = ['action' => 'send-chosen', 'items' => [$item->id]];
-    $handler = new KraftySprouts\AppleNews\Jobs\SendChosen($jobs = Mockery::spy(Teme\Contracts\Jobs\Jobs::class));
-    $context = fn (array $permissions) => Mockery::mock(Teme\Contracts\Jobs\JobContext::class, ['payload' => $payload, 'permissions' => $permissions, 'summary' => null]);
+    $handler = new SendChosen($jobs = Mockery::spy(Jobs::class));
+    $context = fn (array $permissions) => Mockery::mock(JobContext::class, ['payload' => $payload, 'permissions' => $permissions, 'summary' => null]);
 
     expect(fn () => $handler->handle($context([])))->toThrow(RuntimeException::class);
     $jobs->shouldNotHaveReceived('queue');

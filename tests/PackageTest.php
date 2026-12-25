@@ -5,7 +5,9 @@
  * its code keeps to the project's own rules.
  *
  * @package krafty-sprouts/apple-news
+ *
  * @since   next
+ *
  * @license GPL-2.0-or-later
  */
 
@@ -83,4 +85,21 @@ it('says what every class and public member is for, and since when', function ()
     }
 
     expect($bare)->toBe([]);
+});
+
+it('marks in the code every gap in Teme it records, and records every one it marks', function (): void {
+    $marked = [];
+
+    foreach (phpFilesIn('src', 'tests') as $file) {
+        preg_match_all('~// Teme gap: temecms/teme#(\d+)$~m', (string) file_get_contents($file), $found);
+        array_push($marked, ...$found[1]);
+    }
+
+    preg_match_all('~^- Issue: temecms/teme#(\d+)$~m', (string) file_get_contents(dirname(__DIR__).'/FINDINGS.md'), $recorded);
+    $marked = array_values(array_unique($marked));
+    sort($marked);
+    $open = $recorded[1];
+    sort($open);
+
+    expect($marked)->toBe($open)->not->toBe([]);
 });

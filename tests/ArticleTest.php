@@ -4,7 +4,9 @@
  * A whole article in Apple News Format, compared whole.
  *
  * @package krafty-sprouts/apple-news
+ *
  * @since   next
+ *
  * @license GPL-2.0-or-later
  */
 

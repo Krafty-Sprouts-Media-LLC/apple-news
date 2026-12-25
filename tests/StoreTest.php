@@ -5,7 +5,9 @@
  * article's lock is only ever held once.
  *
  * @package krafty-sprouts/apple-news
+ *
  * @since   next
+ *
  * @license GPL-2.0-or-later
  */
 

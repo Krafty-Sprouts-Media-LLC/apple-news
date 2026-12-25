@@ -4,7 +4,9 @@
  * How one attempt to send or remove an article ended.
  *
  * @package krafty-sprouts/apple-news
+ *
  * @since   next
+ *
  * @license GPL-2.0-or-later
  */
 

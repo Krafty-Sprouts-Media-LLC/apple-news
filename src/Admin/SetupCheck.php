@@ -4,7 +4,9 @@
  * The banner while the plugin can't work: not set up, or its key refused.
  *
  * @package krafty-sprouts/apple-news
+ *
  * @since   next
+ *
  * @license GPL-2.0-or-later
  */
 

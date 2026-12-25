@@ -4,7 +4,9 @@
  * Where an article stands on Apple News.
  *
  * @package krafty-sprouts/apple-news
+ *
  * @since   next
+ *
  * @license GPL-2.0-or-later
  */
 

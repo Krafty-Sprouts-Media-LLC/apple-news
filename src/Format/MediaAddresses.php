@@ -4,7 +4,9 @@
  * Where the pictures and files inside an article can be fetched.
  *
  * @package krafty-sprouts/apple-news
+ *
  * @since   next
+ *
  * @license GPL-2.0-or-later
  */
 

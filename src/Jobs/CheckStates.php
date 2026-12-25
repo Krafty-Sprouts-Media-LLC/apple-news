@@ -4,7 +4,9 @@
  * Asks Apple about articles it hadn't finished with.
  *
  * @package krafty-sprouts/apple-news
+ *
  * @since   next
+ *
  * @license GPL-2.0-or-later
  */
 

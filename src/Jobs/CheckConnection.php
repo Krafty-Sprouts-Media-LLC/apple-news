@@ -4,7 +4,9 @@
  * Checks the channel and key, and brings the channel's sections.
  *
  * @package krafty-sprouts/apple-news
+ *
  * @since   next
+ *
  * @license GPL-2.0-or-later
  */
 

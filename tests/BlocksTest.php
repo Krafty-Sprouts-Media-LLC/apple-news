@@ -5,7 +5,9 @@
  * markup of the article's own gets through.
  *
  * @package krafty-sprouts/apple-news
+ *
  * @since   next
+ *
  * @license GPL-2.0-or-later
  */
 

@@ -4,7 +4,9 @@
  * Answers no address for any file, until Teme gives them.
  *
  * @package krafty-sprouts/apple-news
+ *
  * @since   next
+ *
  * @license GPL-2.0-or-later
  */
 

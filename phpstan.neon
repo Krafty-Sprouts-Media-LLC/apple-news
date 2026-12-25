@@ -1,0 +1,11 @@
+# Run from Teme's own checkout: vendor/bin/phpstan analyse -c workshop/plugins/apple-news/phpstan.neon
+includes:
+    - ../../../vendor/larastan/larastan/extension.neon
+
+parameters:
+    level: 6
+    paths:
+        - src
+        - database
+    scanDirectories:
+        - src

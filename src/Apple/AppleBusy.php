@@ -4,7 +4,9 @@
  * Apple asked to wait.
  *
  * @package krafty-sprouts/apple-news
+ *
  * @since   next
+ *
  * @license GPL-2.0-or-later
  */
 

@@ -4,7 +4,9 @@
  * Signs requests to Apple News with the channel's API key.
  *
  * @package krafty-sprouts/apple-news
+ *
  * @since   next
+ *
  * @license GPL-2.0-or-later
  */
 

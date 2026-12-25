@@ -4,7 +4,9 @@
  * Whether an article goes to Apple News, and with what.
  *
  * @package krafty-sprouts/apple-news
+ *
  * @since   next
+ *
  * @license GPL-2.0-or-later
  */
 

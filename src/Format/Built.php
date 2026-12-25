@@ -4,7 +4,9 @@
  * A finished article, and what was left out of it.
  *
  * @package krafty-sprouts/apple-news
+ *
  * @since   next
+ *
  * @license GPL-2.0-or-later
  */
 
