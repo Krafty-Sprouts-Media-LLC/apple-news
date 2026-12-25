@@ -58,6 +58,7 @@ The guide for what it does is the WordPress plugin Publish To Apple News (alleyi
 | temecms/teme#1768 | A panel on every content type | The panel is on Posts and Pages |
 | temecms/teme#1769 | A setting listing the channel's sections | Articles no rule matches go to the channel's own default section |
 | temecms/teme#1770 | Whether a failed request ever left | A create with no answer is "Not sure" |
+| temecms/teme#1771 | The address of a link to a category, a person or a file | The link is sent as its words |
 
 In the code, each place reads `Teme gap: temecms/teme#<number>`, with one sentence on what goes there. A test checks that every marker is in `FINDINGS.md` and every open gap there has its marker, so none is forgotten when Teme catches up.
 
@@ -215,6 +216,7 @@ Host `news-api.apple.com`, agreed when the plugin is enabled. Requests are signe
 | Table | htmltable |
 | Code, snippet | body with `pre` and `code` |
 | Callout | container with a background |
+| FAQ, Steps | body, with the questions and step titles in bold |
 | Divider | divider |
 | Button | link_button |
 | Image, gallery | photo with caption, gallery (needs #1763) |

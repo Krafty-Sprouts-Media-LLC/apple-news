@@ -64,3 +64,10 @@ Everyone who may edit an item sees the button.
 
 - Issue: temecms/teme#1770
 - Until it's fixed: a create with no answer is "Not sure" and is never retried alone.
+
+## 10. No address for a link to a category, a person or a file
+
+Links are stored by ID, and only an item's address can be read.
+
+- Issue: temecms/teme#1771
+- Until it's fixed: such a link is sent as its words.
