@@ -190,3 +190,12 @@ it('tells people when an article is taken down while the key is missing', functi
 
     expect(Articles::get($item->id)->state)->toBe(State::StillThere)->and(Told::times('still on Apple News'))->toBe(1);
 });
+
+it('tells people when an article is taken down after a send that was cut off', function (): void {
+    Articles::change(TAKEN_DOWN_ITEM, ['apple_id' => null, 'state' => State::NotSent, 'was_sent' => false, 'creating_at' => now()]);
+    ($this->remove)();
+
+    expect($this->notices)->toBe(['still_there'])
+        ->and(Articles::get(TAKEN_DOWN_ITEM)->state)->toBe(State::NotSure)
+        ->and(Articles::get(TAKEN_DOWN_ITEM)->creating)->toBeFalse();
+});

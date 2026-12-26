@@ -71,7 +71,7 @@ final readonly class Remover
     {
         $kept = Articles::get($itemId);
 
-        if ($kept === null || ($kept->appleId === null && $kept->state !== State::NotSure)) {
+        if ($kept === null || ($kept->appleId === null && ! $kept->creating && $kept->state !== State::NotSure)) {
             return new Outcome(! $byHand, __('It isn’t on Apple News.'));
         }
 
@@ -133,7 +133,8 @@ final readonly class Remover
     {
         $why = __('Apple News never said whether it has this article. Look in News Publisher, and delete it there if it does.');
         $told = $kept->reason === $why;
-        Articles::change($kept->itemId, ['reason' => $why]);
+        // This job holds the lock, so a create still noted as leaving was cut off: Apple may have it.
+        Articles::change($kept->itemId, ['state' => State::NotSure, 'creating_at' => null, 'reason' => $why]);
 
         if (! $told && ! $byHand) {
             $this->trouble->mayBeThere($kept->title, $why);
