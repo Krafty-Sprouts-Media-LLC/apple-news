@@ -5,7 +5,7 @@
  *
  * @package krafty-sprouts/apple-news
  *
- * @since   next
+ * @since   0.1.0
  *
  * @license GPL-2.0-or-later
  */
@@ -18,7 +18,7 @@ namespace KraftySprouts\AppleNews\Format;
  * How the site's articles look on Apple News, from the plugin's settings.
  * Dark mode is left to Apple, which works out darker colors by itself.
  *
- * @since next
+ * @since 0.1.0
  */
 final readonly class Look
 {
@@ -30,13 +30,13 @@ final readonly class Look
         private string $heading,
         private string $link,
         private string $background,
-        /** Whether the date shows. @since next */
+        /** Whether the date shows. @since 0.1.0 */
         public bool $date,
-        /** Whether the excerpt shows. @since next */
+        /** Whether the excerpt shows. @since 0.1.0 */
         public bool $excerpt,
-        /** Whether the featured image shows. @since next */
+        /** Whether the featured image shows. @since 0.1.0 */
         public bool $image,
-        /** The words added at the end, or ''. @since next */
+        /** The words added at the end, or ''. @since 0.1.0 */
         public string $ending,
     ) {}
 
@@ -45,7 +45,7 @@ final readonly class Look
      *
      * @param  array<string, mixed>  $settings
      *
-     * @since next
+     * @since 0.1.0
      */
     public static function from(array $settings): self
     {
@@ -72,7 +72,7 @@ final readonly class Look
      *
      * @return array<string, mixed>
      *
-     * @since next
+     * @since 0.1.0
      */
     public function document(): array
     {

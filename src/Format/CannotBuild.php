@@ -5,7 +5,7 @@
  *
  * @package krafty-sprouts/apple-news
  *
- * @since   next
+ * @since   0.1.0
  *
  * @license GPL-2.0-or-later
  */
@@ -20,6 +20,6 @@ use RuntimeException;
  * An article that can't become one on Apple News. The message is a sentence
  * for the person who reads it.
  *
- * @since next
+ * @since 0.1.0
  */
 final class CannotBuild extends RuntimeException {}

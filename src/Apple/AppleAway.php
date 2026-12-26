@@ -5,7 +5,7 @@
  *
  * @package krafty-sprouts/apple-news
  *
- * @since   next
+ * @since   0.1.0
  *
  * @license GPL-2.0-or-later
  */
@@ -20,6 +20,6 @@ use RuntimeException;
  * No answer, a server error, or an answer that can't be read. Whether Apple
  * did what was asked isn't known.
  *
- * @since next
+ * @since 0.1.0
  */
 final class AppleAway extends RuntimeException {}

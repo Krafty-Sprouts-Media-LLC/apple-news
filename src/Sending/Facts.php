@@ -5,7 +5,7 @@
  *
  * @package krafty-sprouts/apple-news
  *
- * @since   next
+ * @since   0.1.0
  *
  * @license GPL-2.0-or-later
  */
@@ -20,14 +20,14 @@ use Teme\Contracts\Content\ReadRefused;
 /**
  * What an article is filed under, as published.
  *
- * @since next
+ * @since 0.1.0
  */
 final readonly class Facts
 {
     /**
      * Takes Teme's door to an article's working copy.
      *
-     * @since next
+     * @since 0.1.0
      */
     public function __construct(private ContentReader $content) {}
 
@@ -38,7 +38,7 @@ final readonly class Facts
      *
      * @return array<string, list<string>>|null
      *
-     * @since next
+     * @since 0.1.0
      */
     public function terms(string $itemId, string $publishedRevisionId, string $personId): ?array
     {

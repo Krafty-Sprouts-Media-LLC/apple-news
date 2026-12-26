@@ -5,7 +5,7 @@
  *
  * @package krafty-sprouts/apple-news
  *
- * @since   next
+ * @since   0.1.0
  *
  * @license GPL-2.0-or-later
  */
@@ -26,21 +26,21 @@ use Teme\Contracts\Jobs\JobHandler;
 /**
  * Checks the channel and key, and brings the channel's sections for the rules.
  *
- * @since next
+ * @since 0.1.0
  */
 final readonly class CheckConnection implements JobHandler
 {
     /**
      * Takes the settings and the way to Apple.
      *
-     * @since next
+     * @since 0.1.0
      */
     public function __construct(private Options $options, private Client $apple) {}
 
     /**
      * Asks Apple for the channel. What Apple refuses fails the job, with why.
      *
-     * @since next
+     * @since 0.1.0
      */
     public function handle(JobContext $context): void
     {

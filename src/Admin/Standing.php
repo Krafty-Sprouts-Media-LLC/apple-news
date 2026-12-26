@@ -5,7 +5,7 @@
  *
  * @package krafty-sprouts/apple-news
  *
- * @since   next
+ * @since   0.1.0
  *
  * @license GPL-2.0-or-later
  */
@@ -20,7 +20,7 @@ use KraftySprouts\AppleNews\Store\State;
 /**
  * Says where an article stands, in the same words on every screen.
  *
- * @since next
+ * @since 0.1.0
  */
 final class Standing
 {
@@ -30,7 +30,7 @@ final class Standing
     /**
      * A word or two, for a pill in a list.
      *
-     * @since next
+     * @since 0.1.0
      */
     public static function short(State $state): string
     {
@@ -50,7 +50,7 @@ final class Standing
     /**
      * A sentence, for the editor.
      *
-     * @since next
+     * @since 0.1.0
      */
     public static function sentence(?Article $article): string
     {
@@ -72,7 +72,7 @@ final class Standing
     /**
      * The state's tone: ok, neutral, info, warn or danger.
      *
-     * @since next
+     * @since 0.1.0
      */
     public static function tone(?State $state): string
     {

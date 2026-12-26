@@ -5,7 +5,7 @@
  *
  * @package krafty-sprouts/apple-news
  *
- * @since   next
+ * @since   0.1.0
  *
  * @license GPL-2.0-or-later
  */
@@ -20,7 +20,7 @@ use RuntimeException;
  * Apple said no, and asking the same again would get the same answer. The
  * message is a sentence for the person who reads it; it never holds a key.
  *
- * @since next
+ * @since 0.1.0
  */
 final class AppleRefused extends RuntimeException
 {
@@ -35,7 +35,7 @@ final class AppleRefused extends RuntimeException
     /**
      * The refusal Apple's code stands for, with a sentence that says what to do.
      *
-     * @since next
+     * @since 0.1.0
      */
     public static function because(string $code, int $status): self
     {
@@ -60,7 +60,7 @@ final class AppleRefused extends RuntimeException
     /**
      * Whether the key, the clock or the channel is wrong, so every article would be refused.
      *
-     * @since next
+     * @since 0.1.0
      */
     public function aboutTheKey(): bool
     {

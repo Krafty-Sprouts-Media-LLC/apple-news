@@ -6,7 +6,7 @@
  *
  * @package krafty-sprouts/apple-news
  *
- * @since   next
+ * @since   0.1.0
  *
  * @license GPL-2.0-or-later
  */
@@ -23,21 +23,21 @@ use KraftySprouts\AppleNews\Format\LeftOut;
 /**
  * The blocks people write in.
  *
- * @since next
+ * @since 0.1.0
  */
 final readonly class Words implements Converter
 {
     /**
      * Takes what writes Apple's HTML.
      *
-     * @since next
+     * @since 0.1.0
      */
     public function __construct(private Html $html) {}
 
     /**
      * Teme's own text blocks.
      *
-     * @since next
+     * @since 0.1.0
      */
     public function types(): array
     {
@@ -47,7 +47,7 @@ final readonly class Words implements Converter
     /**
      * One text block's component.
      *
-     * @since next
+     * @since 0.1.0
      */
     public function convert(array $node, LeftOut $leftOut): array
     {

@@ -5,7 +5,7 @@
  *
  * @package krafty-sprouts/apple-news
  *
- * @since   next
+ * @since   0.1.0
  *
  * @license GPL-2.0-or-later
  */
@@ -22,7 +22,7 @@ use Teme\Contracts\Jobs\JobHandler;
 /**
  * Takes one article down. Teme tries it again when it throws.
  *
- * @since next
+ * @since 0.1.0
  */
 final readonly class RemoveArticle implements JobHandler
 {
@@ -34,14 +34,14 @@ final readonly class RemoveArticle implements JobHandler
      *
      * @param  bool  $now  whether a person is waiting to hear, so a refusal fails the job
      *
-     * @since next
+     * @since 0.1.0
      */
     public function __construct(private Remover $remover, private bool $now = false) {}
 
     /**
      * Removes the article in the payload.
      *
-     * @since next
+     * @since 0.1.0
      */
     public function handle(JobContext $context): void
     {

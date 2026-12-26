@@ -5,7 +5,7 @@
  *
  * @package krafty-sprouts/apple-news
  *
- * @since   next
+ * @since   0.1.0
  *
  * @license GPL-2.0-or-later
  */
@@ -22,21 +22,21 @@ use Teme\Contracts\Jobs\JobHandler;
 /**
  * Asks Apple about the one article a person is looking at.
  *
- * @since next
+ * @since 0.1.0
  */
 final readonly class CheckNow implements JobHandler
 {
     /**
      * Takes what asks.
      *
-     * @since next
+     * @since 0.1.0
      */
     public function __construct(private Checker $checker) {}
 
     /**
      * Asks about the article in the payload.
      *
-     * @since next
+     * @since 0.1.0
      */
     public function handle(JobContext $context): void
     {

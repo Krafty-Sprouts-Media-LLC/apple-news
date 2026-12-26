@@ -14,7 +14,7 @@
 
 - Package `krafty-sprouts/apple-news`, code `apple-news`, namespace `KraftySprouts\AppleNews`, licence `GPL-2.0-or-later`, label "Publish to Apple News".
 - Only `Teme\Contracts\…`; no `App\…`, no Composer libraries. `Illuminate\Support\Facades\DB` only in `src/Store/`.
-- Every PHP file opens with the header (purpose, `@package krafty-sprouts/apple-news`, `@since next`, `@license GPL-2.0-or-later`) before `declare(strict_types=1)`. Every class has a docblock; every public member has one with `@since next`. Comments say why.
+- Every PHP file opens with the header (purpose, `@package krafty-sprouts/apple-news`, `@since 0.1.0`, `@license GPL-2.0-or-later`) before `declare(strict_types=1)`. Every class has a docblock; every public member has one with `@since 0.1.0`. Comments say why.
 - Words a person sees go through `__()`.
 - No workarounds. Where Teme lacks something, the code has a comment `Teme gap: temecms/teme#<n>` with a sentence on what goes there, and the plugin does without.
 - Never a real key in a file or test. No test reaches Apple.

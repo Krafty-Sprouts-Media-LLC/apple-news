@@ -5,7 +5,7 @@
  *
  * @package krafty-sprouts/apple-news
  *
- * @since   next
+ * @since   0.1.0
  *
  * @license GPL-2.0-or-later
  */
@@ -19,7 +19,7 @@ use Illuminate\Support\Facades\DB;
 /**
  * The channel's sections, kept so a form can name them without asking Apple.
  *
- * @since next
+ * @since 0.1.0
  */
 final class Sections
 {
@@ -30,7 +30,7 @@ final class Sections
      *
      * @param  list<array{id: string, name: string, default: bool}>  $sections
      *
-     * @since next
+     * @since 0.1.0
      */
     public static function replace(array $sections): void
     {
@@ -48,7 +48,7 @@ final class Sections
      *
      * @return array<string, string>
      *
-     * @since next
+     * @since 0.1.0
      */
     public static function all(): array
     {
@@ -58,7 +58,7 @@ final class Sections
     /**
      * The ID of the channel's own default section, or null until it is known.
      *
-     * @since next
+     * @since 0.1.0
      */
     public static function default(): ?string
     {

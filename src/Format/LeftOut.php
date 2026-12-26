@@ -5,7 +5,7 @@
  *
  * @package krafty-sprouts/apple-news
  *
- * @since   next
+ * @since   0.1.0
  *
  * @license GPL-2.0-or-later
  */
@@ -17,7 +17,7 @@ namespace KraftySprouts\AppleNews\Format;
 /**
  * Counts what couldn't be sent while one article is built, and says it in words.
  *
- * @since next
+ * @since 0.1.0
  */
 final class LeftOut
 {
@@ -27,7 +27,7 @@ final class LeftOut
     /**
      * Notes one thing left out: picture, audio, video, html, button, imported, or a card's own name.
      *
-     * @since next
+     * @since 0.1.0
      */
     public function add(string $kind): void
     {
@@ -39,7 +39,7 @@ final class LeftOut
      *
      * @return list<string>
      *
-     * @since next
+     * @since 0.1.0
      */
     public function words(): array
     {

@@ -5,7 +5,7 @@
  *
  * @package krafty-sprouts/apple-news
  *
- * @since   next
+ * @since   0.1.0
  *
  * @license GPL-2.0-or-later
  */
@@ -27,7 +27,7 @@ use Teme\Contracts\Jobs\JobHandler;
  * Asks Apple about articles it hadn't finished with, a few each time. After
  * a day it stops asking; a person can still check one from the editor.
  *
- * @since next
+ * @since 0.1.0
  */
 final readonly class CheckStates implements JobHandler
 {
@@ -37,14 +37,14 @@ final readonly class CheckStates implements JobHandler
     /**
      * Takes the settings and what asks about one article.
      *
-     * @since next
+     * @since 0.1.0
      */
     public function __construct(private Options $options, private Checker $checker) {}
 
     /**
      * Asks about the ones that have waited longest.
      *
-     * @since next
+     * @since 0.1.0
      */
     public function handle(JobContext $context): void
     {

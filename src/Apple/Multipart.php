@@ -5,7 +5,7 @@
  *
  * @package krafty-sprouts/apple-news
  *
- * @since   next
+ * @since   0.1.0
  *
  * @license GPL-2.0-or-later
  */
@@ -18,7 +18,7 @@ namespace KraftySprouts\AppleNews\Apple;
  * Builds the multipart body Apple expects. The plugin writes it itself,
  * because the signature covers its exact bytes.
  *
- * @since next
+ * @since 0.1.0
  */
 final class Multipart
 {
@@ -30,7 +30,7 @@ final class Multipart
      * @param  array<string, mixed>  $document  Apple News Format
      * @param  array<string, mixed>  $metadata  what goes under `data`
      *
-     * @since next
+     * @since 0.1.0
      */
     public static function of(string $boundary, array $document, array $metadata): string
     {

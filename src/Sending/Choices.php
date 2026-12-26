@@ -5,7 +5,7 @@
  *
  * @package krafty-sprouts/apple-news
  *
- * @since   next
+ * @since   0.1.0
  *
  * @license GPL-2.0-or-later
  */
@@ -18,24 +18,24 @@ namespace KraftySprouts\AppleNews\Sending;
  * What a person chose for one article, in the editor's side panel. Teme
  * keeps these with the article and gives the published ones.
  *
- * @since next
+ * @since 0.1.0
  */
 final readonly class Choices
 {
     private function __construct(
-        /** Whether the article says never. @since next */
+        /** Whether the article says never. @since 0.1.0 */
         public bool $never,
-        /** Whether the article says always. @since next */
+        /** Whether the article says always. @since 0.1.0 */
         public bool $always,
-        /** KIDS, GENERAL or MATURE, or null. @since next */
+        /** KIDS, GENERAL or MATURE, or null. @since 0.1.0 */
         public ?string $audience,
-        /** Whether it is kept out of feeds. @since next */
+        /** Whether it is kept out of feeds. @since 0.1.0 */
         public bool $hidden,
-        /** Whether it is marked as sponsored. @since next */
+        /** Whether it is marked as sponsored. @since 0.1.0 */
         public bool $sponsored,
-        /** Whether only the channel's own people see it. @since next */
+        /** Whether only the channel's own people see it. @since 0.1.0 */
         public bool $preview,
-        /** Whether it is marked as made with AI. @since next */
+        /** Whether it is marked as made with AI. @since 0.1.0 */
         public bool $ai,
     ) {}
 
@@ -44,7 +44,7 @@ final readonly class Choices
      *
      * @param  array<string, mixed>  $own  the plugin's own published values on the article
      *
-     * @since next
+     * @since 0.1.0
      */
     public static function from(array $own): self
     {

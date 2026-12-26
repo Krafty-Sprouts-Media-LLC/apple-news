@@ -6,7 +6,7 @@
  *
  * @package krafty-sprouts/apple-news
  *
- * @since   next
+ * @since   0.1.0
  *
  * @license GPL-2.0-or-later
  */
@@ -70,7 +70,7 @@ use Teme\Contracts\Taxonomy\TermAssigned;
  * adds. A hook only decides whether there is work, and queues it; the jobs
  * look at the article again, so the order they run in doesn't matter.
  *
- * @since next
+ * @since 0.1.0
  */
 final readonly class AppleNews implements ChecksStatus, HasEditorPanels, HasListColumns, HasPluginArea, Plugin, PluginHasJobs
 {
@@ -83,7 +83,7 @@ final readonly class AppleNews implements ChecksStatus, HasEditorPanels, HasList
     /**
      * Takes the doors Teme opens for what the manifest asks.
      *
-     * @since next
+     * @since 0.1.0
      */
     public function __construct(
         private ContentReader $content,
@@ -104,7 +104,7 @@ final readonly class AppleNews implements ChecksStatus, HasEditorPanels, HasList
     /**
      * Subscribes to what happens to the site's articles.
      *
-     * @since next
+     * @since 0.1.0
      */
     public function register(Hooks $hooks): void
     {
@@ -146,7 +146,7 @@ final readonly class AppleNews implements ChecksStatus, HasEditorPanels, HasList
     /**
      * What runs in the background, by job key.
      *
-     * @since next
+     * @since 0.1.0
      */
     public function jobs(): array
     {
@@ -179,7 +179,7 @@ final readonly class AppleNews implements ChecksStatus, HasEditorPanels, HasList
     /**
      * The panel in the editor.
      *
-     * @since next
+     * @since 0.1.0
      */
     public function editorPanels(): array
     {
@@ -189,7 +189,7 @@ final readonly class AppleNews implements ChecksStatus, HasEditorPanels, HasList
     /**
      * The column in the content lists.
      *
-     * @since next
+     * @since 0.1.0
      */
     public function listColumns(): array
     {
@@ -199,7 +199,7 @@ final readonly class AppleNews implements ChecksStatus, HasEditorPanels, HasList
     /**
      * The plugin's own area.
      *
-     * @since next
+     * @since 0.1.0
      */
     public function pluginArea(): PluginArea
     {
@@ -209,7 +209,7 @@ final readonly class AppleNews implements ChecksStatus, HasEditorPanels, HasList
     /**
      * What an administrator must know until it is put right.
      *
-     * @since next
+     * @since 0.1.0
      */
     public function statusChecks(): array
     {

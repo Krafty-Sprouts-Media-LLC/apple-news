@@ -5,7 +5,7 @@
  *
  * @package krafty-sprouts/apple-news
  *
- * @since   next
+ * @since   0.1.0
  *
  * @license GPL-2.0-or-later
  */
@@ -24,7 +24,7 @@ use KraftySprouts\AppleNews\Store\State;
 /**
  * Asks Apple where one article stands now, and keeps the answer.
  *
- * @since next
+ * @since 0.1.0
  */
 final readonly class Checker
 {
@@ -34,7 +34,7 @@ final readonly class Checker
     /**
      * Takes the way to Apple.
      *
-     * @since next
+     * @since 0.1.0
      */
     public function __construct(private Client $apple) {}
 
@@ -43,7 +43,7 @@ final readonly class Checker
      *
      * @throws AppleRefused|AppleAway|AppleBusy
      *
-     * @since next
+     * @since 0.1.0
      */
     public function check(string $itemId): Outcome
     {

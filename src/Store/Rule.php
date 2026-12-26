@@ -5,7 +5,7 @@
  *
  * @package krafty-sprouts/apple-news
  *
- * @since   next
+ * @since   0.1.0
  *
  * @license GPL-2.0-or-later
  */
@@ -17,7 +17,7 @@ namespace KraftySprouts\AppleNews\Store;
 /**
  * One rule. An article matches when it is in any of its categories or tags.
  *
- * @since next
+ * @since 0.1.0
  */
 final readonly class Rule
 {
@@ -31,7 +31,7 @@ final readonly class Rule
      * @param  bool|null  $sponsored  null when the rule doesn't say
      * @param  bool|null  $ai  null when the rule doesn't say
      *
-     * @since next
+     * @since 0.1.0
      */
     public function __construct(
         public string $id,
@@ -49,7 +49,7 @@ final readonly class Rule
      *
      * @param  array<string, list<string>>  $terms  slugs by taxonomy
      *
-     * @since next
+     * @since 0.1.0
      */
     public function matches(array $terms): bool
     {

@@ -5,7 +5,7 @@
  *
  * @package krafty-sprouts/apple-news
  *
- * @since   next
+ * @since   0.1.0
  *
  * @license GPL-2.0-or-later
  */
@@ -17,34 +17,34 @@ namespace KraftySprouts\AppleNews\Store;
 /**
  * Where an article stands on Apple News, as the plugin last knew it.
  *
- * @since next
+ * @since 0.1.0
  */
 enum State: string
 {
-    /** Never sent. @since next */
+    /** Never sent. @since 0.1.0 */
     case NotSent = 'not-sent';
 
-    /** Taken off, here or at Apple; not sent again by itself. @since next */
+    /** Taken off, here or at Apple; not sent again by itself. @since 0.1.0 */
     case Removed = 'removed';
 
-    /** Apple has it and hasn't finished. @since next */
+    /** Apple has it and hasn't finished. @since 0.1.0 */
     case Processing = 'processing';
 
-    /** Apple says it is live. @since next */
+    /** Apple says it is live. @since 0.1.0 */
     case Live = 'live';
 
-    /** Still there, but a rule, category or type now says never. @since next */
+    /** Still there, but a rule, category or type now says never. @since 0.1.0 */
     case NotUpdated = 'not-updated';
 
-    /** Apple or the plugin refused it. @since next */
+    /** Apple or the plugin refused it. @since 0.1.0 */
     case Refused = 'refused';
 
-    /** A create got no answer, so it may have arrived. @since next */
+    /** A create got no answer, so it may have arrived. @since 0.1.0 */
     case NotSure = 'not-sure';
 
-    /** It should be gone, and isn't yet. @since next */
+    /** It should be gone, and isn't yet. @since 0.1.0 */
     case StillThere = 'still-there';
 
-    /** Apple took it down. @since next */
+    /** Apple took it down. @since 0.1.0 */
     case TakenDown = 'taken-down';
 }

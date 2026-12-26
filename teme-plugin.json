@@ -356,7 +356,7 @@
                             {
                                 "key": "again",
                                 "type": "boolean",
-                                "label": "It isn’t in News Publisher: send again",
+                                "label": "Send even if Apple may have it",
                                 "default": false
                             }
                         ]
@@ -387,7 +387,7 @@
                     "key": "send",
                     "type": "select",
                     "label": "Send to Apple News",
-                    "description": "Leave empty to follow the plugin’s settings and rules.",
+                    "description": "None follows the plugin’s settings and rules, so the article may still be sent.",
                     "options": {
                         "always": "Always",
                         "never": "Never"
@@ -398,6 +398,7 @@
                     "key": "audience",
                     "type": "select",
                     "label": "Audience",
+                    "description": "Who it is suitable for. None lets Apple decide.",
                     "options": {
                         "KIDS": "Kids",
                         "GENERAL": "General",
@@ -442,8 +443,26 @@
                     "label": "Articles",
                     "blocks": [
                         {
+                            "type": "notice",
+                            "id": "connect",
+                            "text": "Connect your channel first: open Settings above and fill in the three values from News Publisher.",
+                            "tone": "warn",
+                            "visibleWhen": {
+                                "channel_id": ""
+                            }
+                        },
+                        {
+                            "type": "actions",
+                            "id": "buttons",
+                            "actions": [
+                                "check-connection",
+                                "send-existing"
+                            ]
+                        },
+                        {
                             "type": "figures",
                             "id": "standing",
+                            "period": false,
                             "items": [
                                 {
                                     "id": "live",

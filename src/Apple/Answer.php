@@ -5,7 +5,7 @@
  *
  * @package krafty-sprouts/apple-news
  *
- * @since   next
+ * @since   0.1.0
  *
  * @license GPL-2.0-or-later
  */
@@ -17,7 +17,7 @@ namespace KraftySprouts\AppleNews\Apple;
 /**
  * What Apple says about one article it holds.
  *
- * @since next
+ * @since 0.1.0
  */
 final readonly class Answer
 {
@@ -27,7 +27,7 @@ final readonly class Answer
      * @param  string  $state  Apple's own word, such as PROCESSING or LIVE
      * @param  bool  $applied  false when Apple kept its own optimized copy and left the update out
      *
-     * @since next
+     * @since 0.1.0
      */
     public function __construct(
         public string $id,

@@ -5,7 +5,7 @@
  *
  * @package krafty-sprouts/apple-news
  *
- * @since   next
+ * @since   0.1.0
  *
  * @license GPL-2.0-or-later
  */
@@ -23,7 +23,7 @@ use KraftySprouts\AppleNews\Format\LeftOut;
  * Videos and posts from other services. Apple shows a few of them itself;
  * any other becomes a link, so readers can still reach it.
  *
- * @since next
+ * @since 0.1.0
  */
 final readonly class Embeds implements Converter
 {
@@ -43,7 +43,7 @@ final readonly class Embeds implements Converter
     /**
      * The embed card.
      *
-     * @since next
+     * @since 0.1.0
      */
     public function types(): array
     {
@@ -53,7 +53,7 @@ final readonly class Embeds implements Converter
     /**
      * The service's own component, or a link.
      *
-     * @since next
+     * @since 0.1.0
      */
     public function convert(array $node, LeftOut $leftOut): array
     {

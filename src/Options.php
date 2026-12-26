@@ -6,7 +6,7 @@
  *
  * @package krafty-sprouts/apple-news
  *
- * @since   next
+ * @since   0.1.0
  *
  * @license GPL-2.0-or-later
  */
@@ -22,24 +22,24 @@ use Teme\Contracts\Settings\SettingsReader;
  * The plugin's settings, by what they mean. Never read while the plugin
  * starts: Teme hasn't registered them yet then.
  *
- * @since next
+ * @since 0.1.0
  */
 final readonly class Options
 {
-    /** The settings group Teme keeps them under. @since next */
+    /** The settings group Teme keeps them under. @since 0.1.0 */
     public const string GROUP = 'plugin.apple-news';
 
     /**
      * Takes Teme's two doors to settings: one for values, one for secrets.
      *
-     * @since next
+     * @since 0.1.0
      */
     public function __construct(private SettingsReader $settings, private SecretReader $secrets) {}
 
     /**
      * Whether a channel and a key are filled in.
      *
-     * @since next
+     * @since 0.1.0
      */
     public function ready(): bool
     {
@@ -49,7 +49,7 @@ final readonly class Options
     /**
      * The channel's ID.
      *
-     * @since next
+     * @since 0.1.0
      */
     public function channel(): string
     {
@@ -59,7 +59,7 @@ final readonly class Options
     /**
      * The API key's ID.
      *
-     * @since next
+     * @since 0.1.0
      */
     public function keyId(): string
     {
@@ -69,7 +69,7 @@ final readonly class Options
     /**
      * The API key's secret, or '' while none is saved. Never log it.
      *
-     * @since next
+     * @since 0.1.0
      */
     public function secret(): string
     {
@@ -81,7 +81,7 @@ final readonly class Options
      *
      * @return list<string>
      *
-     * @since next
+     * @since 0.1.0
      */
     public function types(): array
     {
@@ -91,7 +91,7 @@ final readonly class Options
     /**
      * Whether this content type goes to Apple News.
      *
-     * @since next
+     * @since 0.1.0
      */
     public function covers(string $type): bool
     {
@@ -103,7 +103,7 @@ final readonly class Options
      *
      * @return list<string>
      *
-     * @since next
+     * @since 0.1.0
      */
     public function excluded(): array
     {
@@ -113,7 +113,7 @@ final readonly class Options
     /**
      * Whether a newly published article is sent by itself.
      *
-     * @since next
+     * @since 0.1.0
      */
     public function sendsNew(): bool
     {
@@ -123,7 +123,7 @@ final readonly class Options
     /**
      * Whether a changed article is updated by itself.
      *
-     * @since next
+     * @since 0.1.0
      */
     public function sendsUpdates(): bool
     {
@@ -133,7 +133,7 @@ final readonly class Options
     /**
      * Whether an article taken down here is removed from Apple News by itself.
      *
-     * @since next
+     * @since 0.1.0
      */
     public function removes(): bool
     {
@@ -143,7 +143,7 @@ final readonly class Options
     /**
      * Whether an article is held back when part of it can't be sent.
      *
-     * @since next
+     * @since 0.1.0
      */
     public function holdsIncomplete(): bool
     {
@@ -155,7 +155,7 @@ final readonly class Options
      *
      * @return array<string, mixed>
      *
-     * @since next
+     * @since 0.1.0
      */
     public function all(): array
     {

@@ -5,7 +5,7 @@
  *
  * @package krafty-sprouts/apple-news
  *
- * @since   next
+ * @since   0.1.0
  *
  * @license GPL-2.0-or-later
  */
@@ -26,7 +26,7 @@ use Teme\Contracts\Editor\PanelView;
  * The panel in the editor. It reads only what the plugin already keeps: Teme
  * asks it every few seconds while a job runs, and it must never ask Apple.
  *
- * @since next
+ * @since 0.1.0
  */
 final readonly class Panel implements EditorPanel
 {
@@ -37,14 +37,14 @@ final readonly class Panel implements EditorPanel
     /**
      * Takes the settings, to say when the plugin isn't set up.
      *
-     * @since next
+     * @since 0.1.0
      */
     public function __construct(private Options $options) {}
 
     /**
      * Where the article stands, and why.
      *
-     * @since next
+     * @since 0.1.0
      */
     public function view(EditorPanelContext $context): PanelView
     {
@@ -60,7 +60,7 @@ final readonly class Panel implements EditorPanel
     /**
      * The panel makes no suggestions, so there is nothing to hear.
      *
-     * @since next
+     * @since 0.1.0
      */
     public function settled(string $suggestionId, bool $used, EditorPanelContext $context): void {}
 

@@ -5,7 +5,7 @@
  *
  * @package krafty-sprouts/apple-news
  *
- * @since   next
+ * @since   0.1.0
  *
  * @license GPL-2.0-or-later
  */
@@ -17,7 +17,7 @@ namespace KraftySprouts\AppleNews\Sending;
 /**
  * How one attempt ended, in words for whoever asked for it.
  *
- * @since next
+ * @since 0.1.0
  */
 final readonly class Outcome
 {
@@ -26,7 +26,7 @@ final readonly class Outcome
      *
      * @param  bool  $done  whether it did what was asked, or there was nothing left to do
      *
-     * @since next
+     * @since 0.1.0
      */
     public function __construct(public bool $done, public string $words) {}
 }

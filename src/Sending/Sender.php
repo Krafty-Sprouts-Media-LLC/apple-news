@@ -5,7 +5,7 @@
  *
  * @package krafty-sprouts/apple-news
  *
- * @since   next
+ * @since   0.1.0
  *
  * @license GPL-2.0-or-later
  */
@@ -39,14 +39,14 @@ use Teme\Contracts\Content\ReadRefused;
  * Sends one article to Apple News, or updates the copy there. It holds the
  * article's lock throughout, so no article is ever sent twice at once.
  *
- * @since next
+ * @since 0.1.0
  */
 final readonly class Sender
 {
     /**
      * Takes what reads the article, what builds it and what sends it.
      *
-     * @since next
+     * @since 0.1.0
      */
     public function __construct(
         private Options $options,
@@ -68,7 +68,7 @@ final readonly class Sender
      * @throws AppleBusy when Apple asks to wait
      * @throws AppleAway when an update got no answer, which is safe to try again
      *
-     * @since next
+     * @since 0.1.0
      */
     public function send(string $itemId, string $personId, Why $why = Why::Changed): Outcome
     {
@@ -210,7 +210,7 @@ final readonly class Sender
      *
      * @return array<string, mixed> by column
      *
-     * @since next
+     * @since 0.1.0
      */
     public static function standing(Answer $answer): array
     {
@@ -319,7 +319,7 @@ final readonly class Sender
 
     private static function unsure(): string
     {
-        return __('Apple News didn’t answer, so it may have the article already. Look in News Publisher. If it isn’t there, tick the box under Send now and send it again.');
+        return __('Apple News didn’t answer, so it may have the article already. Look in News Publisher. If it isn’t there, open the article, tick “Send even if Apple may have it” in its Apple News panel, and press Send now.');
     }
 
     /** It can't be read as published: it isn't public, or it is too large. */

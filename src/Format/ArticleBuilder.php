@@ -5,7 +5,7 @@
  *
  * @package krafty-sprouts/apple-news
  *
- * @since   next
+ * @since   0.1.0
  *
  * @license GPL-2.0-or-later
  */
@@ -29,7 +29,7 @@ use Teme\Contracts\Site\SiteInfo;
  * knows nothing of Apple's API, and sends nothing.
  *
  * @see https://developer.apple.com/documentation/applenewsformat/articledocument
- * @since next
+ * @since 0.1.0
  */
 final readonly class ArticleBuilder
 {
@@ -44,7 +44,7 @@ final readonly class ArticleBuilder
     /**
      * Takes Teme's door to cards, what finds media, and the site's time zone.
      *
-     * @since next
+     * @since 0.1.0
      */
     public function __construct(ItemCardReader $cards, MediaAddresses $media, private SiteInfo $site)
     {
@@ -58,7 +58,7 @@ final readonly class ArticleBuilder
      *
      * @throws CannotBuild when it has no title, or nothing a reader could read
      *
-     * @since next
+     * @since 0.1.0
      */
     public function build(ItemBody $body, ItemCard $card, Look $look, bool $ai): Built
     {

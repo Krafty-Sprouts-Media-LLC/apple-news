@@ -5,7 +5,7 @@
  *
  * @package krafty-sprouts/apple-news
  *
- * @since   next
+ * @since   0.1.0
  *
  * @license GPL-2.0-or-later
  */
@@ -18,7 +18,7 @@ namespace KraftySprouts\AppleNews\Format;
  * Knows no address, so pictures, audio and video inside an article are left
  * out and listed.
  *
- * @since next
+ * @since 0.1.0
  */
 final readonly class MediaNotYet implements MediaAddresses
 {
@@ -29,7 +29,7 @@ final readonly class MediaNotYet implements MediaAddresses
     /**
      * Always null.
      *
-     * @since next
+     * @since 0.1.0
      */
     public function image(string $mediaId): null
     {
@@ -39,7 +39,7 @@ final readonly class MediaNotYet implements MediaAddresses
     /**
      * Always null.
      *
-     * @since next
+     * @since 0.1.0
      */
     public function file(string $mediaId): null
     {

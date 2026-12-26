@@ -5,7 +5,7 @@
  *
  * @package krafty-sprouts/apple-news
  *
- * @since   next
+ * @since   0.1.0
  *
  * @license GPL-2.0-or-later
  */
@@ -24,21 +24,21 @@ use Teme\Contracts\Notices\Notices;
  * Tells people what they need to put right. Callers keep what happened
  * first, so a notice that fails can't lose it.
  *
- * @since next
+ * @since 0.1.0
  */
 final readonly class Trouble
 {
     /**
      * Takes Teme's door to notices.
      *
-     * @since next
+     * @since 0.1.0
      */
     public function __construct(private Notices $notices) {}
 
     /**
      * The key was refused: says so once, until a request works again.
      *
-     * @since next
+     * @since 0.1.0
      */
     public function key(AppleRefused $refused): void
     {
@@ -56,7 +56,7 @@ final readonly class Trouble
     /**
      * An article should be gone and isn't, so someone must delete it in News Publisher.
      *
-     * @since next
+     * @since 0.1.0
      */
     public function stillThere(string $title, string $why): void
     {
@@ -66,7 +66,7 @@ final readonly class Trouble
     /**
      * An article was taken down here, and whether Apple has it isn't known.
      *
-     * @since next
+     * @since 0.1.0
      */
     public function mayBeThere(string $title, string $why): void
     {

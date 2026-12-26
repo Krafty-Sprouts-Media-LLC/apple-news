@@ -5,7 +5,7 @@
  *
  * @package krafty-sprouts/apple-news
  *
- * @since   next
+ * @since   0.1.0
  *
  * @license GPL-2.0-or-later
  */
@@ -29,14 +29,14 @@ use Teme\Contracts\Content\ReadRefused;
  * Takes one article down from Apple News. Apple's ID is kept until Apple
  * says the copy is gone, so nothing is forgotten while readers still see it.
  *
- * @since next
+ * @since 0.1.0
  */
 final readonly class Remover
 {
     /**
      * Takes the way to Apple, what tells whether the article is public, and what tells people.
      *
-     * @since next
+     * @since 0.1.0
      */
     public function __construct(
         private Options $options,
@@ -54,7 +54,7 @@ final readonly class Remover
      * @throws Held while another job has the article
      * @throws AppleBusy|AppleAway when trying again later may work
      *
-     * @since next
+     * @since 0.1.0
      */
     public function remove(string $itemId, bool $byHand = false, bool $last = false): Outcome
     {

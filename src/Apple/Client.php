@@ -5,7 +5,7 @@
  *
  * @package krafty-sprouts/apple-news
  *
- * @since   next
+ * @since   0.1.0
  *
  * @license GPL-2.0-or-later
  */
@@ -29,11 +29,11 @@ use Teme\Contracts\Http\RequestFailed;
  * isn't known.
  *
  * @see https://developer.apple.com/documentation/applenewsapi
- * @since next
+ * @since 0.1.0
  */
 final readonly class Client implements RemovesArticles
 {
-    /** Where the API is. @since next */
+    /** Where the API is. @since 0.1.0 */
     public const string BASE = 'https://news-api.apple.com';
 
     /** The longest a request may take in an ordinary job. */
@@ -42,7 +42,7 @@ final readonly class Client implements RemovesArticles
     /**
      * Takes Teme's way out and the settings that hold the key.
      *
-     * @since next
+     * @since 0.1.0
      */
     public function __construct(private OutboundHttp $http, private Options $options) {}
 
@@ -51,7 +51,7 @@ final readonly class Client implements RemovesArticles
      *
      * @throws AppleRefused|AppleAway|AppleBusy
      *
-     * @since next
+     * @since 0.1.0
      */
     public function channelName(): string
     {
@@ -67,7 +67,7 @@ final readonly class Client implements RemovesArticles
      *
      * @throws AppleRefused|AppleAway|AppleBusy
      *
-     * @since next
+     * @since 0.1.0
      */
     public function sections(): array
     {
@@ -91,7 +91,7 @@ final readonly class Client implements RemovesArticles
      *
      * @throws AppleRefused|AppleAway|AppleBusy
      *
-     * @since next
+     * @since 0.1.0
      */
     public function create(array $document, array $metadata): Answer
     {
@@ -106,7 +106,7 @@ final readonly class Client implements RemovesArticles
      *
      * @throws AppleRefused|AppleAway|AppleBusy
      *
-     * @since next
+     * @since 0.1.0
      */
     public function update(string $appleId, string $revision, array $document, array $metadata): Answer
     {
@@ -118,7 +118,7 @@ final readonly class Client implements RemovesArticles
      *
      * @throws AppleRefused|AppleAway|AppleBusy
      *
-     * @since next
+     * @since 0.1.0
      */
     public function read(string $appleId): Answer
     {
@@ -130,7 +130,7 @@ final readonly class Client implements RemovesArticles
      *
      * @throws AppleRefused
      *
-     * @since next
+     * @since 0.1.0
      */
     public function delete(string $appleId): void
     {

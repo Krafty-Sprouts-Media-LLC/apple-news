@@ -5,7 +5,7 @@
  *
  * @package krafty-sprouts/apple-news
  *
- * @since   next
+ * @since   0.1.0
  *
  * @license GPL-2.0-or-later
  */
@@ -17,7 +17,7 @@ namespace KraftySprouts\AppleNews\Apple;
 /**
  * Removes an article from Apple News.
  *
- * @since next
+ * @since 0.1.0
  */
 interface RemovesArticles
 {
@@ -26,7 +26,7 @@ interface RemovesArticles
      *
      * @throws AppleRefused|AppleAway|AppleBusy
      *
-     * @since next
+     * @since 0.1.0
      */
     public function delete(string $appleId): void;
 }

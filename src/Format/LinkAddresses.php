@@ -6,7 +6,7 @@
  *
  * @package krafty-sprouts/apple-news
  *
- * @since   next
+ * @since   0.1.0
  *
  * @license GPL-2.0-or-later
  */
@@ -23,14 +23,14 @@ use Teme\Contracts\Site\SiteInfo;
  * Turns a link as Teme stores it into an address a reader on Apple News can
  * follow, or null when there is none.
  *
- * @since next
+ * @since 0.1.0
  */
 final readonly class LinkAddresses
 {
     /**
      * Takes Teme's door to published items' cards, and the site's address.
      *
-     * @since next
+     * @since 0.1.0
      */
     public function __construct(private ItemCardReader $cards, private SiteInfo $site) {}
 
@@ -38,7 +38,7 @@ final readonly class LinkAddresses
      * The address of a link's target. Only http, https and mailto pass, so a
      * script can't; a link to an article is followed only while it is public.
      *
-     * @since next
+     * @since 0.1.0
      */
     public function of(string $href): ?string
     {
@@ -66,7 +66,7 @@ final readonly class LinkAddresses
     /**
      * An article's address, or null while readers can't open it.
      *
-     * @since next
+     * @since 0.1.0
      */
     public function item(string $itemId): ?string
     {

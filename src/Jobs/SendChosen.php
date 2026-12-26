@@ -5,7 +5,7 @@
  *
  * @package krafty-sprouts/apple-news
  *
- * @since   next
+ * @since   0.1.0
  *
  * @license GPL-2.0-or-later
  */
@@ -24,21 +24,21 @@ use Teme\Contracts\Jobs\QueueOptions;
 /**
  * Sends the articles a person ticked in a content list, one job for each.
  *
- * @since next
+ * @since 0.1.0
  */
 final readonly class SendChosen implements JobHandler
 {
     /**
      * Takes the queue.
      *
-     * @since next
+     * @since 0.1.0
      */
     public function __construct(private Jobs $jobs) {}
 
     /**
      * Queues each article, once the person's permission is checked.
      *
-     * @since next
+     * @since 0.1.0
      */
     public function handle(JobContext $context): void
     {

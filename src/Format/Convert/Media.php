@@ -5,7 +5,7 @@
  *
  * @package krafty-sprouts/apple-news
  *
- * @since   next
+ * @since   0.1.0
  *
  * @license GPL-2.0-or-later
  */
@@ -22,21 +22,21 @@ use KraftySprouts\AppleNews\Format\MediaAddresses;
 /**
  * Pictures, galleries, audio and video. Apple fetches each from its address.
  *
- * @since next
+ * @since 0.1.0
  */
 final readonly class Media implements Converter
 {
     /**
      * Takes what writes captions and what finds a file's address.
      *
-     * @since next
+     * @since 0.1.0
      */
     public function __construct(private Html $html, private MediaAddresses $media) {}
 
     /**
      * The media blocks.
      *
-     * @since next
+     * @since 0.1.0
      */
     public function types(): array
     {
@@ -46,7 +46,7 @@ final readonly class Media implements Converter
     /**
      * One media block's components.
      *
-     * @since next
+     * @since 0.1.0
      */
     public function convert(array $node, LeftOut $leftOut): array
     {

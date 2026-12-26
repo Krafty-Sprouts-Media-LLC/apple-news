@@ -5,7 +5,7 @@
  *
  * @package krafty-sprouts/apple-news
  *
- * @since   next
+ * @since   0.1.0
  *
  * @license GPL-2.0-or-later
  */
@@ -26,7 +26,7 @@ use Teme\Contracts\Jobs\QueueOptions;
 /**
  * Sends one article. When Apple asks to wait, it comes back when Apple said.
  *
- * @since next
+ * @since 0.1.0
  */
 final readonly class SendArticle implements JobHandler
 {
@@ -38,14 +38,14 @@ final readonly class SendArticle implements JobHandler
      *
      * @param  bool  $now  whether a person is waiting to hear, so a refusal fails the job
      *
-     * @since next
+     * @since 0.1.0
      */
     public function __construct(private Sender $sender, private Jobs $jobs, private bool $now = false) {}
 
     /**
      * Sends the article in the payload.
      *
-     * @since next
+     * @since 0.1.0
      */
     public function handle(JobContext $context): void
     {

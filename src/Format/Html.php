@@ -5,7 +5,7 @@
  *
  * @package krafty-sprouts/apple-news
  *
- * @since   next
+ * @since   0.1.0
  *
  * @license GPL-2.0-or-later
  */
@@ -20,7 +20,7 @@ namespace KraftySprouts\AppleNews\Format;
  * copied as markup: the tags are this class's own, and every word is escaped.
  *
  * @see https://developer.apple.com/documentation/applenews/using-html-with-apple-news-format
- * @since next
+ * @since 0.1.0
  */
 final readonly class Html
 {
@@ -30,14 +30,14 @@ final readonly class Html
     /**
      * Takes what turns stored links into addresses.
      *
-     * @since next
+     * @since 0.1.0
      */
     public function __construct(private LinkAddresses $links) {}
 
     /**
      * Text made safe to stand in Apple's HTML, in or out of an attribute.
      *
-     * @since next
+     * @since 0.1.0
      */
     public static function escape(string $text): string
     {
@@ -49,7 +49,7 @@ final readonly class Html
      *
      * @param  array<array-key, mixed>  $nodes
      *
-     * @since next
+     * @since 0.1.0
      */
     public function inline(array $nodes): string
     {
@@ -72,7 +72,7 @@ final readonly class Html
      *
      * @param  array<array-key, mixed>  $nodes
      *
-     * @since next
+     * @since 0.1.0
      */
     public function flow(array $nodes): string
     {
@@ -98,7 +98,7 @@ final readonly class Html
     /**
      * What a card holds as prose: a string, or a small document of its own.
      *
-     * @since next
+     * @since 0.1.0
      */
     public function prose(mixed $prose): string
     {
@@ -115,7 +115,7 @@ final readonly class Html
      *
      * @param  array<array-key, mixed>  $nodes
      *
-     * @since next
+     * @since 0.1.0
      */
     public function tight(array $nodes): string
     {
@@ -140,7 +140,7 @@ final readonly class Html
     /**
      * A caption, as a string or a one-line document.
      *
-     * @since next
+     * @since 0.1.0
      */
     public function caption(mixed $caption): string
     {
@@ -154,7 +154,7 @@ final readonly class Html
     /**
      * A listing, exactly as written.
      *
-     * @since next
+     * @since 0.1.0
      */
     public function code(string $code): string
     {
@@ -164,7 +164,7 @@ final readonly class Html
     /**
      * Plain text with its line breaks kept.
      *
-     * @since next
+     * @since 0.1.0
      */
     public static function lines(string $text): string
     {
@@ -174,7 +174,7 @@ final readonly class Html
     /**
      * Something in a tag, or nothing when it is empty.
      *
-     * @since next
+     * @since 0.1.0
      */
     public static function wrap(string $tag, string $html): string
     {

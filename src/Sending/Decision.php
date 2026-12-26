@@ -5,7 +5,7 @@
  *
  * @package krafty-sprouts/apple-news
  *
- * @since   next
+ * @since   0.1.0
  *
  * @license GPL-2.0-or-later
  */
@@ -22,19 +22,19 @@ use KraftySprouts\AppleNews\Store\Rule;
  * Whether an article goes to Apple News, and with what: its own choices
  * first, then the rules in their order, then the settings.
  *
- * @since next
+ * @since 0.1.0
  */
 final readonly class Decision
 {
     /** @param  array<string, mixed>  $metadata */
     private function __construct(
-        /** Whether it goes. @since next */
+        /** Whether it goes. @since 0.1.0 */
         public bool $send,
-        /** Why it doesn't, or ''. @since next */
+        /** Why it doesn't, or ''. @since 0.1.0 */
         public string $why,
-        /** @var array<string, mixed> what Apple is told beside the article. @since next */
+        /** @var array<string, mixed> what Apple is told beside the article. @since 0.1.0 */
         public array $metadata,
-        /** Whether readers are told it was made with AI. @since next */
+        /** Whether readers are told it was made with AI. @since 0.1.0 */
         public bool $ai,
     ) {}
 
@@ -45,7 +45,7 @@ final readonly class Decision
      * @param  list<Rule>  $rules  in their order
      * @param  string|null  $defaultSection  the channel's own, when known
      *
-     * @since next
+     * @since 0.1.0
      */
     public static function of(Choices $choices, array $terms, array $rules, Options $options, ?string $defaultSection): self
     {

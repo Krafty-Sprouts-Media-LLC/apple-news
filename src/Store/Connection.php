@@ -5,7 +5,7 @@
  *
  * @package krafty-sprouts/apple-news
  *
- * @since   next
+ * @since   0.1.0
  *
  * @license GPL-2.0-or-later
  */
@@ -20,7 +20,7 @@ use Illuminate\Support\Facades\DB;
  * Whether Apple took the key the last time it was asked. Teme asks on every
  * admin page, so it is one row, read by its key.
  *
- * @since next
+ * @since 0.1.0
  */
 final class Connection
 {
@@ -29,7 +29,7 @@ final class Connection
     /**
      * Why Apple refused the connection, or null when nothing is known to be wrong.
      *
-     * @since next
+     * @since 0.1.0
      */
     public static function refused(): ?string
     {
@@ -39,7 +39,7 @@ final class Connection
     /**
      * Keeps why Apple refused it, and answers whether that is news.
      *
-     * @since next
+     * @since 0.1.0
      */
     public static function refuse(string $why): bool
     {
@@ -52,7 +52,7 @@ final class Connection
     /**
      * A request worked, so the key is right.
      *
-     * @since next
+     * @since 0.1.0
      */
     public static function works(): void
     {

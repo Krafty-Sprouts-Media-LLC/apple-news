@@ -262,7 +262,7 @@ An imported article isn't sent just because it was imported.
 
 - Every PHP file opens with Teme's file header, before `declare(strict_types=1)`: one to three sentences on what the file is for, `@package krafty-sprouts/apple-news`, `@since`, `@license GPL-2.0-or-later`. No author, year or copyright.
 - Every class has a docblock saying what it is for. Every public method, constant and property says what it does or answers, with `@since`. A later change adds its own `@since` line.
-- `@since` is the plugin's version. While a release is being built it reads `@since next`, replaced with the version when the release is prepared.
+- `@since` is the plugin's version that first held it: 0.1.0 for all of the first version.
 - Comments say why, not what: an Apple rule, with where it is documented, or a Teme limit, with its issue.
 - Every word a person sees goes through `__()`.
 - Pint, PHPStan and Pest, as Teme uses them. A test checks that no file lacks its header.

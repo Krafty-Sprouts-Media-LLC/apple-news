@@ -5,7 +5,7 @@
  *
  * @package krafty-sprouts/apple-news
  *
- * @since   next
+ * @since   0.1.0
  *
  * @license GPL-2.0-or-later
  */
@@ -22,7 +22,7 @@ use KraftySprouts\AppleNews\Format\Convert\Words;
 /**
  * Turns an article's blocks into Apple News components, in order.
  *
- * @since next
+ * @since 0.1.0
  */
 final readonly class Blocks
 {
@@ -32,7 +32,7 @@ final readonly class Blocks
     /**
      * Takes what finds the addresses of links and of media.
      *
-     * @since next
+     * @since 0.1.0
      */
     public function __construct(LinkAddresses $links, MediaAddresses $media)
     {
@@ -53,7 +53,7 @@ final readonly class Blocks
      *
      * @return array<string, mixed>
      *
-     * @since next
+     * @since 0.1.0
      */
     public static function body(string $html): array
     {
@@ -67,7 +67,7 @@ final readonly class Blocks
      *
      * @return list<array<string, mixed>>
      *
-     * @since next
+     * @since 0.1.0
      */
     public function components(array $blocks, LeftOut $leftOut): array
     {

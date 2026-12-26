@@ -5,7 +5,7 @@
  *
  * @package krafty-sprouts/apple-news
  *
- * @since   next
+ * @since   0.1.0
  *
  * @license GPL-2.0-or-later
  */
@@ -23,7 +23,7 @@ use KraftySprouts\AppleNews\Format\LinkAddresses;
 /**
  * Teme's cards that hold words.
  *
- * @since next
+ * @since 0.1.0
  */
 final readonly class Cards implements Converter
 {
@@ -33,14 +33,14 @@ final readonly class Cards implements Converter
     /**
      * Takes what writes Apple's HTML and what finds a button's address.
      *
-     * @since next
+     * @since 0.1.0
      */
     public function __construct(private Html $html, private LinkAddresses $links) {}
 
     /**
      * The cards it takes.
      *
-     * @since next
+     * @since 0.1.0
      */
     public function types(): array
     {
@@ -50,7 +50,7 @@ final readonly class Cards implements Converter
     /**
      * One card's components.
      *
-     * @since next
+     * @since 0.1.0
      */
     public function convert(array $node, LeftOut $leftOut): array
     {

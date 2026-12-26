@@ -5,7 +5,7 @@
  *
  * @package krafty-sprouts/apple-news
  *
- * @since   next
+ * @since   0.1.0
  *
  * @license GPL-2.0-or-later
  */
@@ -20,7 +20,7 @@ use DateTimeImmutable;
  * One article's standing on Apple News. An Apple ID means Apple has, or had,
  * a copy; the plugin forgets it only when Apple confirms the copy is gone.
  *
- * @since next
+ * @since 0.1.0
  */
 final readonly class Article
 {
@@ -33,7 +33,7 @@ final readonly class Article
      * @param  bool  $meant  whether it was to be sent, and wasn't public yet
      * @param  bool  $creating  whether a create left and its answer was never recorded
      *
-     * @since next
+     * @since 0.1.0
      */
     public function __construct(
         public string $itemId,

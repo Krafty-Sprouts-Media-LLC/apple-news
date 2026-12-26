@@ -5,7 +5,7 @@
  *
  * @package krafty-sprouts/apple-news
  *
- * @since   next
+ * @since   0.1.0
  *
  * @license GPL-2.0-or-later
  */
@@ -20,14 +20,14 @@ use RuntimeException;
  * Another job is sending or removing the article. The job that meets it
  * fails, and Teme tries it again after its usual wait.
  *
- * @since next
+ * @since 0.1.0
  */
 final class Held extends RuntimeException
 {
     /**
      * Says so.
      *
-     * @since next
+     * @since 0.1.0
      */
     public function __construct()
     {

@@ -5,7 +5,7 @@
  *
  * @package krafty-sprouts/apple-news
  *
- * @since   next
+ * @since   0.1.0
  *
  * @license GPL-2.0-or-later
  */
@@ -24,7 +24,7 @@ use SensitiveParameter;
  * hashed with the key's secret.
  *
  * @see https://developer.apple.com/documentation/applenews/about-the-apple-news-security-model
- * @since next
+ * @since 0.1.0
  */
 final class Signer
 {
@@ -33,7 +33,7 @@ final class Signer
      *
      * @throws AppleRefused when the secret isn't one Apple could have given
      *
-     * @since next
+     * @since 0.1.0
      */
     public static function header(string $method, string $url, string $keyId, #[SensitiveParameter] string $secret, DateTimeImmutable $at, string $contentType = '', string $body = ''): string
     {

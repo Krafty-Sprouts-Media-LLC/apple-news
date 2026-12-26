@@ -5,7 +5,7 @@
  *
  * @package krafty-sprouts/apple-news
  *
- * @since   next
+ * @since   0.1.0
  *
  * @license GPL-2.0-or-later
  */
@@ -18,7 +18,7 @@ namespace KraftySprouts\AppleNews\Format;
  * Turns some of Teme's block types into Apple News components. A new block
  * type needs only a new converter, named in Blocks.
  *
- * @since next
+ * @since 0.1.0
  */
 interface Converter
 {
@@ -27,7 +27,7 @@ interface Converter
      *
      * @return list<string>
      *
-     * @since next
+     * @since 0.1.0
      */
     public function types(): array;
 
@@ -39,7 +39,7 @@ interface Converter
      *
      * @return list<array<string, mixed>>
      *
-     * @since next
+     * @since 0.1.0
      */
     public function convert(array $node, LeftOut $leftOut): array;
 }

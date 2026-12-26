@@ -5,7 +5,7 @@
  *
  * @package krafty-sprouts/apple-news
  *
- * @since   next
+ * @since   0.1.0
  *
  * @license GPL-2.0-or-later
  */
@@ -23,14 +23,14 @@ use Teme\Contracts\Lists\ListRows;
 /**
  * The Apple News column in the content lists, read in one query a page.
  *
- * @since next
+ * @since 0.1.0
  */
 final readonly class StateColumn implements ListColumn
 {
     /**
      * A pill for each article that was sent or refused; the rest stay empty.
      *
-     * @since next
+     * @since 0.1.0
      */
     public function cells(ListRows $rows): array
     {

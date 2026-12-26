@@ -5,7 +5,7 @@
  *
  * @package krafty-sprouts/apple-news
  *
- * @since   next
+ * @since   0.1.0
  *
  * @license GPL-2.0-or-later
  */
@@ -39,7 +39,7 @@ use Teme\Contracts\Lists\Cell;
  * The plugin's own area. Teme draws it and lets in only the people who may
  * manage Apple News; this answers with what is kept.
  *
- * @since next
+ * @since 0.1.0
  */
 final readonly class Area implements OffersFieldChoices, PluginArea
 {
@@ -49,7 +49,7 @@ final readonly class Area implements OffersFieldChoices, PluginArea
     /**
      * How many articles are live, on their way, and in need of someone.
      *
-     * @since next
+     * @since 0.1.0
      */
     public function figures(string $page, string $block, AreaContext $context): array
     {
@@ -62,7 +62,7 @@ final readonly class Area implements OffersFieldChoices, PluginArea
     /**
      * The area has no chart.
      *
-     * @since next
+     * @since 0.1.0
      */
     public function chart(string $page, string $block, AreaContext $context): Chart
     {
@@ -72,7 +72,7 @@ final readonly class Area implements OffersFieldChoices, PluginArea
     /**
      * One page of articles, or every rule.
      *
-     * @since next
+     * @since 0.1.0
      */
     public function rows(string $record, TableQuery $query, AreaContext $context): RowPage
     {
@@ -102,7 +102,7 @@ final readonly class Area implements OffersFieldChoices, PluginArea
     /**
      * One article's standing, or one rule's values.
      *
-     * @since next
+     * @since 0.1.0
      */
     public function values(string $record, string $id, AreaContext $context): ?array
     {
@@ -137,7 +137,7 @@ final readonly class Area implements OffersFieldChoices, PluginArea
      *
      * @throws WriteRefused for a rule that covers nothing, or does nothing
      *
-     * @since next
+     * @since 0.1.0
      */
     public function save(string $record, ?string $id, array $values, AreaContext $context): Saved
     {
@@ -159,7 +159,7 @@ final readonly class Area implements OffersFieldChoices, PluginArea
     /**
      * Deletes rules, the one thing a rule's row offers beside Edit.
      *
-     * @since next
+     * @since 0.1.0
      */
     public function act(string $record, string $action, array $ids, AreaContext $context): Saved
     {
@@ -175,7 +175,7 @@ final readonly class Area implements OffersFieldChoices, PluginArea
     /**
      * The channel's sections, as the last connection check brought them.
      *
-     * @since next
+     * @since 0.1.0
      */
     public function fieldChoices(string $form, string $field): array
     {

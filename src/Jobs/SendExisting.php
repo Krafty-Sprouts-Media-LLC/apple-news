@@ -5,7 +5,7 @@
  *
  * @package krafty-sprouts/apple-news
  *
- * @since   next
+ * @since   0.1.0
  *
  * @license GPL-2.0-or-later
  */
@@ -30,7 +30,7 @@ use Teme\Contracts\Jobs\QueueOptions;
  * Queues every published article that was never sent, a page in each run,
  * so a site with many thousands never outruns a job's time.
  *
- * @since next
+ * @since 0.1.0
  */
 final readonly class SendExisting implements JobHandler
 {
@@ -39,14 +39,14 @@ final readonly class SendExisting implements JobHandler
     /**
      * Takes the settings, Teme's door to published articles, and the queue.
      *
-     * @since next
+     * @since 0.1.0
      */
     public function __construct(private Options $options, private ContentReader $content, private Jobs $jobs) {}
 
     /**
      * Queues one page, and the next run when there is more.
      *
-     * @since next
+     * @since 0.1.0
      */
     public function handle(JobContext $context): void
     {

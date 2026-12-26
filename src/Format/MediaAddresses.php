@@ -5,7 +5,7 @@
  *
  * @package krafty-sprouts/apple-news
  *
- * @since   next
+ * @since   0.1.0
  *
  * @license GPL-2.0-or-later
  */
@@ -18,7 +18,7 @@ namespace KraftySprouts\AppleNews\Format;
  * Where the pictures and files inside an article can be fetched. Apple
  * fetches them itself, so they need a public address.
  *
- * @since next
+ * @since 0.1.0
  */
 interface MediaAddresses
 {
@@ -27,14 +27,14 @@ interface MediaAddresses
      *
      * @return array{address: string, alt: string|null}|null
      *
-     * @since next
+     * @since 0.1.0
      */
     public function image(string $mediaId): ?array;
 
     /**
      * An audio or video file's address, or null when it has none to give.
      *
-     * @since next
+     * @since 0.1.0
      */
     public function file(string $mediaId): ?string;
 }

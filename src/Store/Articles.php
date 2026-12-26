@@ -5,7 +5,7 @@
  *
  * @package krafty-sprouts/apple-news
  *
- * @since   next
+ * @since   0.1.0
  *
  * @license GPL-2.0-or-later
  */
@@ -23,19 +23,19 @@ use stdClass;
  * The table of articles and where each stands. Only this folder uses
  * Laravel's query builder, so a new Laravel touches one place.
  *
- * @since next
+ * @since 0.1.0
  */
 final class Articles
 {
     private const string TABLE = 'apple_news_articles';
 
-    /** What to keep once Apple has no copy any more. @since next */
+    /** What to keep once Apple has no copy any more. @since 0.1.0 */
     public const array GONE = ['apple_id' => null, 'revision' => null, 'address' => null, 'checksum' => null, 'left_out' => []];
 
     /**
      * What is kept about an article, or null when nothing is.
      *
-     * @since next
+     * @since 0.1.0
      */
     public static function get(string $itemId): ?Article
     {
@@ -49,7 +49,7 @@ final class Articles
      *
      * @return array<string, Article>
      *
-     * @since next
+     * @since 0.1.0
      */
     public static function getMany(array $itemIds): array
     {
@@ -65,7 +65,7 @@ final class Articles
     /**
      * Whether some article already stands for this one at Apple.
      *
-     * @since next
+     * @since 0.1.0
      */
     public static function hasAppleId(string $appleId): bool
     {
@@ -77,7 +77,7 @@ final class Articles
      *
      * @param  array<string, mixed>  $values  by column
      *
-     * @since next
+     * @since 0.1.0
      */
     public static function change(string $itemId, array $values): void
     {
@@ -103,7 +103,7 @@ final class Articles
      * job holds it. One conditional UPDATE, so two workers can't both win; it
      * expires, so a worker that was killed never blocks an article for good.
      *
-     * @since next
+     * @since 0.1.0
      */
     public static function lock(string $itemId, int $seconds = 120): ?string
     {
@@ -120,7 +120,7 @@ final class Articles
     /**
      * Gives an article's lock back; a token that no longer holds it does nothing.
      *
-     * @since next
+     * @since 0.1.0
      */
     public static function unlock(string $itemId, string $token): void
     {
@@ -133,7 +133,7 @@ final class Articles
      *
      * @return list<Article>
      *
-     * @since next
+     * @since 0.1.0
      */
     public static function processing(int $most): array
     {
@@ -147,7 +147,7 @@ final class Articles
      *
      * @return array{list<Article>, int}
      *
-     * @since next
+     * @since 0.1.0
      */
     public static function page(int $page, int $perPage, string $search, ?State $state): array
     {
@@ -172,7 +172,7 @@ final class Articles
      *
      * @return array<string, int>
      *
-     * @since next
+     * @since 0.1.0
      */
     public static function counts(): array
     {

@@ -5,7 +5,7 @@
  *
  * @package krafty-sprouts/apple-news
  *
- * @since   next
+ * @since   0.1.0
  *
  * @license GPL-2.0-or-later
  */
@@ -23,21 +23,21 @@ use Teme\Contracts\Status\StatusNotice;
  * The banner while the plugin can't work. It answers from what is kept,
  * because Teme asks on every admin page.
  *
- * @since next
+ * @since 0.1.0
  */
 final readonly class SetupCheck implements StatusCheck
 {
     /**
      * Takes the settings.
      *
-     * @since next
+     * @since 0.1.0
      */
     public function __construct(private Options $options) {}
 
     /**
      * What is still to do, or null when all is well.
      *
-     * @since next
+     * @since 0.1.0
      */
     public function notice(): ?StatusNotice
     {

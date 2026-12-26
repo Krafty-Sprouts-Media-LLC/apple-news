@@ -5,7 +5,7 @@
  *
  * @package krafty-sprouts/apple-news
  *
- * @since   next
+ * @since   0.1.0
  *
  * @license GPL-2.0-or-later
  */
@@ -21,7 +21,7 @@ use stdClass;
 /**
  * The table of rules, always read in their order.
  *
- * @since next
+ * @since 0.1.0
  */
 final class Rules
 {
@@ -32,7 +32,7 @@ final class Rules
      *
      * @return list<Rule>
      *
-     * @since next
+     * @since 0.1.0
      */
     public static function all(): array
     {
@@ -42,7 +42,7 @@ final class Rules
     /**
      * One rule, or null when it is gone.
      *
-     * @since next
+     * @since 0.1.0
      */
     public static function get(string $id): ?Rule
     {
@@ -54,7 +54,7 @@ final class Rules
     /**
      * Keeps a rule, a new one when $id is null, and answers its ID.
      *
-     * @since next
+     * @since 0.1.0
      */
     public static function save(?string $id, Rule $rule): string
     {
@@ -78,7 +78,7 @@ final class Rules
      *
      * @param  list<string>  $ids
      *
-     * @since next
+     * @since 0.1.0
      */
     public static function delete(array $ids): void
     {

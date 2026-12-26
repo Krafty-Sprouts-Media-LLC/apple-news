@@ -5,7 +5,7 @@
  *
  * @package krafty-sprouts/apple-news
  *
- * @since   next
+ * @since   0.1.0
  *
  * @license GPL-2.0-or-later
  */
@@ -29,21 +29,21 @@ use Teme\Contracts\Settings\PluginSettingsWriter;
  * channel and its key, the switches, and which Apple article each post is,
  * so the next change updates that copy instead of posting a second one.
  *
- * @since next
+ * @since 0.1.0
  */
 final readonly class FromWordPress implements ReportsOptions, WordPressImporter
 {
     /**
      * Takes Teme's door to the plugin's own settings.
      *
-     * @since next
+     * @since 0.1.0
      */
     public function __construct(private PluginSettingsWriter $settings) {}
 
     /**
      * Teme calls optionsOutcome() instead, so this only passes on.
      *
-     * @since next
+     * @since 0.1.0
      */
     public function options(array $options, ImportScope $scope): void
     {
@@ -53,7 +53,7 @@ final readonly class FromWordPress implements ReportsOptions, WordPressImporter
     /**
      * Saves the settings, and says what a person still has to do.
      *
-     * @since next
+     * @since 0.1.0
      */
     public function optionsOutcome(array $options, ImportScope $scope): ImportOutcome
     {
@@ -94,7 +94,7 @@ final readonly class FromWordPress implements ReportsOptions, WordPressImporter
      * Notes which Apple article a post is, and the choices made on it. No
      * hook is told, so importing sends nothing.
      *
-     * @since next
+     * @since 0.1.0
      */
     public function record(WordPressRecord $record, ImportScope $scope): ImportOutcome
     {
