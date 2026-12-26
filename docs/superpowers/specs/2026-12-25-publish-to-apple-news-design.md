@@ -67,7 +67,7 @@ The guide for what it does is the WordPress plugin Publish To Apple News (alleyi
 
 In the code, each place reads `Teme gap: temecms/teme#<number>`, with one sentence on what goes there. A test checks that every marker is in `FINDINGS.md` and every open gap there has its marker, so none is forgotten when Teme catches up.
 
-No release is tagged until #1762 and #1763 are in Teme. `requires.teme` then names the version that has them.
+Changed on 26/12/2026: 0.1.0 is released and listed before #1762 and #1763 are in Teme, as an early version whose page says what it can't do. `requires.teme` names the plugin kit, `^1.36`, and rises when a gap is closed.
 
 ## Approaches
 

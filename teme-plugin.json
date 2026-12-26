@@ -3,7 +3,7 @@
     "name": "krafty-sprouts/apple-news",
     "code": "apple-news",
     "label": "Publish to Apple News",
-    "description": "Publishes your articles to your Apple News channel, keeps them up to date, and shows where each one stands.",
+    "description": "Sends your articles to your Apple News channel and keeps them up to date. Early version: it can’t take articles down there yet, or send the pictures inside them.",
     "version": "0.1.0",
     "requires": {
         "teme": "^1.36"
@@ -12,6 +12,21 @@
     "license": "GPL-2.0-or-later",
     "author": "Krafty Sprouts Media, LLC",
     "homepage": "https://github.com/Krafty-Sprouts-Media-LLC/apple-news",
+    "icon": "art/icon.png",
+    "screenshots": [
+        {
+            "path": "art/settings.png",
+            "caption": "Three values from News Publisher connect your channel."
+        },
+        {
+            "path": "art/article.png",
+            "caption": "Choices on each article, beside the text."
+        },
+        {
+            "path": "art/rule.png",
+            "caption": "Rules file articles in your channel’s sections by category or tag."
+        }
+    ],
     "capabilities": [
         "content.read",
         "http",

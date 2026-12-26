@@ -1,7 +1,7 @@
 {
     "name": "krafty-sprouts/apple-news",
     "type": "teme-plugin",
-    "description": "Publishes your articles to your Apple News channel, keeps them up to date, and shows where each one stands.",
+    "description": "Sends your articles to your Apple News channel and keeps them up to date. Early version: it can’t take articles down there yet, or send the pictures inside them.",
     "license": "GPL-2.0-or-later",
     "require": {
         "php": "^8.4",
@@ -20,6 +20,7 @@
     ],
     "support": {
         "issues": "https://github.com/Krafty-Sprouts-Media-LLC/apple-news/issues",
-        "docs": "https://github.com/Krafty-Sprouts-Media-LLC/apple-news#readme"
+        "docs": "https://github.com/Krafty-Sprouts-Media-LLC/apple-news#readme",
+        "security": "https://github.com/Krafty-Sprouts-Media-LLC/apple-news/security"
     }
 }

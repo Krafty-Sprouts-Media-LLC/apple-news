@@ -4,20 +4,29 @@ Publishes your articles to your Apple News channel, keeps them up to date, and s
 
 Not made by Apple, and not affiliated with it. "Apple News" is a trademark of Apple Inc.
 
-**Not released yet.** Two parts of Teme it needs aren't there yet: see [What it can't do yet](#what-it-cant-do-yet).
+**This is an early version.** Before you use it, know that:
+
+- it can't take an article down from Apple News: you delete it in News Publisher yourself;
+- it sends the featured image, but not the pictures, audio or video inside an article;
+- it doesn't send the writer's name;
+- its tests run against a stand-in for Apple News. It hasn't been tried on a live channel yet, so start with one article marked **Preview only**.
+
+The first three wait for something in Teme: see [What it can't do yet](#what-it-cant-do-yet).
 
 ## What it does
 
 - Sends an article when it is first published, and updates it when it changes.
 - Turns Teme's own blocks into Apple News Format: text, headings, lists, quotes, tables, code, callouts, buttons, questions, steps, YouTube, Vimeo and Dailymotion videos, and posts from X, Instagram, Facebook and TikTok.
 - Says plainly what couldn't be sent, and why.
-- Shows where each article stands: in the editor, in the content lists, and in an area of its own.
+- Shows where each article stands: in the editor, on a page of its own, and in the content lists (turn on **Apple News** under **Columns**).
 - Files articles in your channel's sections by category or tag, with rules you write.
 - Never posts an article twice. When Apple doesn't answer, it says it isn't sure, and leaves it to you.
 
 ## Setting it up
 
 You need an [Apple News channel](https://support.apple.com/guide/news-publisher/), and to be its administrator.
+
+**Before you connect:** once it is connected, every new article of the chosen types is sent. To look around first, turn off **Send new articles** in the settings.
 
 1. Open News Publisher at [icloud.com](https://www.icloud.com), then **Settings**, **Apple News API**, and click **Get an API Key**.
 2. Apple shows a channel ID, a key ID and a secret. It shows the secret only once.
@@ -58,6 +67,10 @@ Each waits for something in Teme, and none is worked around. The full list is in
 - **Take an article down.** When you unpublish an article here, it is listed as still on Apple News, and you are told to delete it in News Publisher ([temecms/teme#1762](https://github.com/temecms/teme/issues/1762)).
 - **Send the pictures, audio and video inside an article.** The featured image goes; the rest are listed as left out ([temecms/teme#1763](https://github.com/temecms/teme/issues/1763)).
 - **Show who wrote it** ([temecms/teme#1766](https://github.com/temecms/teme/issues/1766)).
+
+## Support
+
+Questions and faults: [the plugin's issues](https://github.com/Krafty-Sprouts-Media-LLC/apple-news/issues).
 
 ## Licence
 
