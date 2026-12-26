@@ -452,14 +452,6 @@
                             }
                         },
                         {
-                            "type": "actions",
-                            "id": "buttons",
-                            "actions": [
-                                "check-connection",
-                                "send-existing"
-                            ]
-                        },
-                        {
                             "type": "figures",
                             "id": "standing",
                             "period": false,
@@ -529,6 +521,14 @@
                             "rowActions": [
                                 "edit",
                                 "remove-row"
+                            ]
+                        },
+                        {
+                            "type": "actions",
+                            "id": "buttons",
+                            "actions": [
+                                "check-connection",
+                                "send-existing"
                             ]
                         }
                     ]
@@ -664,7 +664,7 @@
                                     "type": "select",
                                     "choices": "plugin",
                                     "label": "Section",
-                                    "description": "Sections of every rule that covers an article are used together."
+                                    "description": "Listed once your channel is connected. Sections of every rule that covers an article are used together."
                                 },
                                 {
                                     "key": "sponsored",
