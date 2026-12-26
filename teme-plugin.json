@@ -6,7 +6,7 @@
     "description": "Publishes your articles to your Apple News channel, keeps them up to date, and shows where each one stands.",
     "version": "0.1.0",
     "requires": {
-        "teme": "^3.3"
+        "teme": "^1.36"
     },
     "plugin": "KraftySprouts\\AppleNews\\AppleNews",
     "license": "GPL-2.0-or-later",
