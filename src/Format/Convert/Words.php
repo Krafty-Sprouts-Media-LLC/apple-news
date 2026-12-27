@@ -65,13 +65,13 @@ final readonly class Words implements Converter
     /** @return list<array<string, mixed>> */
     private function heading(int $level, string $html): array
     {
-        return $html === '' ? [] : [['role' => 'heading'.$level, 'text' => $html, 'format' => 'html', 'textStyle' => 'heading'.$level, 'layout' => 'text']];
+        return Html::blank($html) ? [] : [['role' => 'heading'.$level, 'text' => $html, 'format' => 'html', 'textStyle' => 'heading'.$level, 'layout' => 'text']];
     }
 
     /** @return list<array<string, mixed>> */
     private function only(string $role, string $html): array
     {
-        return $html === '' ? [] : [['role' => $role, 'text' => $html, 'format' => 'html', 'textStyle' => $role, 'layout' => 'text']];
+        return Html::blank($html) ? [] : [['role' => $role, 'text' => $html, 'format' => 'html', 'textStyle' => $role, 'layout' => 'text']];
     }
 
     /**
@@ -99,7 +99,8 @@ final readonly class Words implements Converter
                 $cells .= "<{$tag}{$spans}>".$this->html->tight((array) ($cell['content'] ?? []))."</{$tag}>";
             }
 
-            $html .= Html::wrap('tr', $cells);
+            // A row with nothing in it still holds its place under a cell that spans it.
+            $html .= $cells === '' ? '' : "<tr>{$cells}</tr>";
         }
 
         return $html === '' ? [] : [['role' => 'htmltable', 'html' => Html::wrap('table', $html), 'layout' => 'text']];

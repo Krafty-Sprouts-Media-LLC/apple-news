@@ -99,3 +99,8 @@ it('refuses an article with no title or nothing to read', function (string $titl
     'no title' => ['  ', [Doc::p('x')]], 'no body' => ['Title', []], 'only spacing' => ['Title', [['type' => 'paragraph']]],
     'only what cannot be sent' => ['Title', [['type' => 'image', 'attrs' => ['mediaId' => 'M1']]]],
 ]);
+
+it('takes a title or excerpt that is only spacing for none', function (): void {
+    expect(fn () => ($this->build)([Doc::p('x')], title: "\u{00A0}"))->toThrow(CannotBuild::class)
+        ->and(array_column(($this->build)([Doc::p('x')], ['ending' => "\u{00A0}"])->document['components'], 'role'))->toBe(['title', 'intro', 'byline', 'body']);
+});

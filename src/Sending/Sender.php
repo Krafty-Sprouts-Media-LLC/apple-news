@@ -23,6 +23,7 @@ use KraftySprouts\AppleNews\Format\ArticleBuilder;
 use KraftySprouts\AppleNews\Format\Built;
 use KraftySprouts\AppleNews\Format\CannotBuild;
 use KraftySprouts\AppleNews\Format\Look;
+use KraftySprouts\AppleNews\Format\Place;
 use KraftySprouts\AppleNews\Options;
 use KraftySprouts\AppleNews\Store\Article;
 use KraftySprouts\AppleNews\Store\Articles;
@@ -79,7 +80,11 @@ final readonly class Sender
         $lock = Articles::lock($itemId) ?? throw new Held;
 
         try {
-            return $this->whileLocked($itemId, $personId, $why);
+            $before = Articles::get($itemId);
+            $outcome = $this->whileLocked($itemId, $personId, $why);
+            $this->tellWhoPublished($itemId, $before, $why);
+
+            return $outcome;
         } finally {
             Articles::unlock($itemId, $lock);
         }
@@ -174,7 +179,7 @@ final readonly class Sender
             }
 
             // Kept before anyone is told, so a notice that fails can't lose it.
-            $outcome = $this->refused($itemId, $refused->getMessage());
+            $outcome = $this->refused($itemId, self::explain($refused, $built->document));
 
             if ($refused->aboutTheKey()) {
                 $this->trouble->key($refused);
@@ -308,6 +313,39 @@ final readonly class Sender
 
         // Someone changed it at Apple in between. Once more with the newest, and then it is refused.
         return $this->apple->update($appleId, $this->apple->read($appleId)->revision, $document, $metadata);
+    }
+
+    /**
+     * Apple's words, with the article's own at the place it means.
+     *
+     * @param  array<string, mixed>  $document
+     */
+    private static function explain(AppleRefused $refused, array $document): string
+    {
+        $near = Place::words($document, $refused->path);
+
+        return $near === null ? $refused->getMessage() : $refused->getMessage().' '.__('Look near “:words”.', ['words' => $near]);
+    }
+
+    /**
+     * Tells whoever published the article when it didn't go, once for each
+     * reason. A person who pressed a button hears from their own job, a wrong
+     * key is told to those who can change it, and sending every article at
+     * once would mean a notice for each: those are on the Articles page.
+     */
+    private function tellWhoPublished(string $itemId, ?Article $before, Why $why): void
+    {
+        $now = Articles::get($itemId);
+
+        if ($now === null || $why->byHand() || $why === Why::Everything || ! in_array($now->state, [State::Refused, State::NotSure], true)) {
+            return;
+        }
+
+        if (($before?->state === $now->state && $before->reason === $now->reason) || Connection::refused() !== null) {
+            return;
+        }
+
+        $this->trouble->notSent($itemId, $now->title, (string) $now->reason);
     }
 
     private function notSure(string $itemId): Outcome

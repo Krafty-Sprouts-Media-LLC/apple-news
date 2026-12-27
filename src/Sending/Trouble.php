@@ -73,6 +73,23 @@ final readonly class Trouble
         $this->tell(__('An article may still be on Apple News'), __('“:title” was taken down here.', ['title' => self::short($title)]), $why);
     }
 
+    /**
+     * An article someone published didn't go, so whoever published it can put it right.
+     *
+     * @since 0.1.1
+     */
+    public function notSent(string $itemId, string $title, string $why): void
+    {
+        // This kind goes to the person the work acts for, and to no one else.
+        $this->notices->sendToAudience('not_sent', new NoticeMessage(
+            __('An article couldn’t be sent to Apple News'),
+            [__('“:title” is published on your site.', ['title' => self::short($title)]), $why],
+            __('Open the article'),
+            'content.edit',
+            ['content' => $itemId],
+        ));
+    }
+
     private function tell(string $subject, string $what, string $why): void
     {
         $this->notices->sendToAudience('still_there', new NoticeMessage(

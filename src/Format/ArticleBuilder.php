@@ -17,6 +17,7 @@ namespace KraftySprouts\AppleNews\Format;
 use DateTimeImmutable;
 use DateTimeZone;
 use IntlDateFormatter;
+use KraftySprouts\AppleNews\Format\Convert\Media;
 use Teme\Contracts\Content\FeaturedImage;
 use Teme\Contracts\Content\ImageSize;
 use Teme\Contracts\Content\ItemBody;
@@ -65,7 +66,7 @@ final readonly class ArticleBuilder
         $item = $body->item;
         $title = trim($item->title);
 
-        if ($title === '') {
+        if (Html::blank(Html::escape($title))) {
             throw new CannotBuild(__('The article has no title.'));
         }
 
@@ -101,10 +102,10 @@ final readonly class ArticleBuilder
                 ...($picture === null || ! $look->image ? [] : [['role' => 'photo', 'URL' => $picture, 'layout' => 'header']
                     + ((string) $card->featuredImage?->alt === '' ? [] : ['accessibilityCaption' => $card->featuredImage?->alt])]),
                 $this->line('title', $title),
-                ...($excerpt === '' ? [] : [$this->line('intro', $excerpt)]),
+                ...(Html::blank(Html::escape($excerpt)) ? [] : [$this->line('intro', $excerpt)]),
                 ...($date === '' ? [] : [$this->line('byline', $date)]),
                 ...$components,
-                ...($look->ending === '' ? [] : [Blocks::body('<p>'.Html::lines($look->ending).'</p>')]),
+                ...(Html::blank(Html::escape($look->ending)) ? [] : [Blocks::body('<p>'.Html::lines($look->ending).'</p>')]),
             ],
         ], $leftOut->words());
     }
@@ -129,8 +130,7 @@ final readonly class ArticleBuilder
         $fit = array_filter($image->sizes, fn (ImageSize $size): bool => max($size->width, $size->height) <= self::WIDEST);
         $address = $fit === [] ? $image->address : end($fit)->address;
 
-        // Apple takes JPEG, PNG, GIF and WebP.
-        if (str_ends_with(strtolower((string) parse_url($address, PHP_URL_PATH)), '.avif')) {
+        if (! Media::readable($address)) {
             $leftOut->add('picture');
 
             return null;

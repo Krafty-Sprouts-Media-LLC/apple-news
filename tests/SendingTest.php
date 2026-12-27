@@ -384,3 +384,37 @@ it('goes on to the next article when Apple refuses to say where one stands', fun
 
     expect(($this->state)($item))->toBe(State::Live)->and(($this->state)($stuck))->toBe(State::Processing);
 });
+
+it('says in the article’s own words where Apple found the fault, and tells who published it, once', function (): void {
+    ($this->connect)();
+    Told::watch();
+    $wrong = [400, 'INVALID_DOCUMENT', '"text" is not allowed here', ['components', 2, 'text']];
+    $this->apple->next = [$wrong, $wrong];
+    $item = $this->publish('Ferries return', options: ['body' => ['Boats fill up early in the summer.']]);
+    $reason = Articles::get($item->id)->reason;
+
+    // Components 0 and 1 are the title and the date.
+    expect($reason)->toContain('"text" is not allowed here')->toContain('Boats fill up early')
+        ->and(Told::times('couldn’t be sent to Apple News'))->toBe(1);
+
+    $this->plugin->runJob('send-article', ['itemId' => $item->id]);
+    expect($this->apple->creates)->toHaveCount(2)->and(Told::times('couldn’t be sent to Apple News'))->toBe(1);
+});
+
+it('tells who published it when Apple never answered', function (): void {
+    ($this->connect)();
+    Told::watch();
+    $this->apple->next = [503];
+    $this->publish('Ferries return', options: ['body' => ['x']]);
+
+    expect(Told::times('couldn’t be sent to Apple News'))->toBe(1);
+});
+
+it('does not send a notice for each article when a person asked for all of them', function (): void {
+    $this->publish('Only a title');
+    ($this->connect)();
+    Told::watch();
+    $this->plugin->runJob('send-existing');
+
+    expect(Told::times('couldn’t be sent to Apple News'))->toBe(0);
+});

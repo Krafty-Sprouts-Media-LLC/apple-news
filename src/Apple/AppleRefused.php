@@ -27,18 +27,33 @@ final class AppleRefused extends RuntimeException
     /** The refusals that are about the key or the clock, not one article. */
     private const array ABOUT_THE_KEY = ['BAD_SECRET', 'UNAUTHORIZED', 'WRONG_SIGNATURE', 'INVALID_SIGNATURE', 'FORBIDDEN', 'DATE_NOT_RECENT', 'HOST'];
 
-    private function __construct(public readonly string $reason, string $sentence, public readonly int $status)
-    {
+    /** @param  list<string|int>  $path */
+    private function __construct(
+        /** Apple's own code. @since 0.1.0 */
+        public readonly string $reason,
+        string $sentence,
+        /** The answer's HTTP status, or 0 when nothing was asked. @since 0.1.0 */
+        public readonly int $status,
+        /** Where in the document Apple found the fault, or empty. @since 0.1.1 */
+        public readonly array $path = [],
+    ) {
         parent::__construct($sentence);
     }
 
     /**
      * The refusal Apple's code stands for, with a sentence that says what to do.
+     * A code this doesn't know is told in Apple's own words.
+     *
+     * @param  string  $said  Apple's own message, or ''
+     * @param  list<string|int>  $path  where in the document, as Apple gives it
      *
      * @since 0.1.0
+     * @since 0.1.1 Takes $said and $path.
      */
-    public static function because(string $code, int $status): self
+    public static function because(string $code, int $status, string $said = '', array $path = []): self
     {
+        $said = mb_substr(trim($said), 0, 200);
+
         return new self($code, match ($code) {
             'BAD_SECRET' => __('That API key secret isn’t right. Copy it again from News Publisher, or make a new key.'),
             'UNAUTHORIZED', 'WRONG_SIGNATURE', 'INVALID_SIGNATURE' => __('Apple News didn’t accept the API key. Check the key ID and its secret.'),
@@ -53,8 +68,10 @@ final class AppleRefused extends RuntimeException
             'ONLY_PREVIEW_ALLOWED' => __('Apple hasn’t approved this channel yet, so it takes only previews. Tick Preview only on the article.'),
             'TOO_MANY_PREVIEW_ARTICLES' => __('The channel has too many preview articles. Delete some in News Publisher.'),
             'CANNOT_DELETE' => __('Teme can’t remove articles from Apple News yet. Delete it in News Publisher.'),
-            default => __('Apple News refused it: :code.', ['code' => $code]),
-        }, $status);
+            default => $said === ''
+                ? __('Apple News refused it: :code.', ['code' => $code])
+                : __('Apple News refused it, saying: :said (:code).', ['said' => $said, 'code' => $code]),
+        }, $status, $path);
     }
 
     /**

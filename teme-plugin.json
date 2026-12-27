@@ -4,7 +4,7 @@
     "code": "apple-news",
     "label": "Publish to Apple News",
     "description": "Sends your articles to your Apple News channel and keeps them up to date. Early version: it can’t take articles down there yet, or send the pictures inside them.",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "requires": {
         "teme": "^1.36"
     },
@@ -263,6 +263,18 @@
             }
         ],
         "notices": [
+            {
+                "id": "not_sent",
+                "label": "Email me when an article I published can’t be sent to Apple News",
+                "audience": "starter",
+                "channels": [
+                    "inbox",
+                    "mail"
+                ],
+                "defaults": [
+                    "inbox"
+                ]
+            },
             {
                 "id": "wrong_key",
                 "label": "Email me when Apple News refuses the API key",

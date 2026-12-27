@@ -125,3 +125,17 @@ it('keeps the secret out of the trace of what it throws', function (): void {
 
     expect(json_encode(array_map(fn (array $frame): array => array_filter($frame['args'] ?? [], is_string(...)), $thrown->getTrace())))->not->toContain('not base64');
 });
+
+it('passes on what Apple says is wrong, and where', function (): void {
+    $thrown = thrownBy(fn () => appleAnswering(400, ['errors' => [
+        ['code' => 'INVALID_DOCUMENT', 'keyPath' => ['components', 3, 'text'], 'value' => '', 'message' => '"text" was "" should be not (null or an empty string)'],
+    ]])->create(['title' => 'x'], []));
+
+    expect($thrown->reason)->toBe('INVALID_DOCUMENT')
+        ->and($thrown->getMessage())->toContain('"text" was "" should be not (null or an empty string)')
+        ->and($thrown->path)->toBe(['components', 3, 'text']);
+});
+
+it('still has words when Apple gives only a code, or a shape it never used before', function (mixed $body): void {
+    expect(thrownBy(fn () => appleAnswering(400, $body)->create(['title' => 'x'], []))->getMessage())->toContain('refused');
+})->with([[['errors' => [['code' => 'INVALID_DOCUMENT']]]], [['errors' => 'no']], [['errors' => [['code' => 'ODD', 'message' => ['x'], 'keyPath' => 'y']]]], ['']]);

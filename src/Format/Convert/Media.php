@@ -66,6 +66,18 @@ final readonly class Media implements Converter
     }
 
     /**
+     * Whether Apple can read a picture, by its address. It takes JPEG, PNG, GIF
+     * and WebP, and refuses the whole article for one it can't read. An address
+     * that doesn't say what it is gets the benefit of the doubt.
+     *
+     * @since 0.1.1
+     */
+    public static function readable(string $address): bool
+    {
+        return preg_match('/\.(?:svgz?|avif|hei[cf]|bmp|tiff?|ico)$/i', (string) parse_url($address, PHP_URL_PATH)) !== 1;
+    }
+
+    /**
      * @param  array<string, mixed>  $attrs
      *
      * @return list<array<string, mixed>>
@@ -78,7 +90,7 @@ final readonly class Media implements Converter
             ? $this->media->image($mediaId)
             : (is_string($attrs['source'] ?? null) && preg_match('~^https?://~i', $attrs['source']) === 1 ? ['address' => $attrs['source'], 'alt' => null] : null);
 
-        if ($image === null) {
+        if ($image === null || ! self::readable($image['address'])) {
             $leftOut->add('picture');
 
             return [];
@@ -104,7 +116,7 @@ final readonly class Media implements Converter
         foreach ((array) ($attrs['mediaIds'] ?? []) as $mediaId) {
             $image = $this->media->image((string) $mediaId);
 
-            if ($image === null) {
+            if ($image === null || ! self::readable($image['address'])) {
                 $leftOut->add('picture');
             } else {
                 $items[] = ['URL' => $image['address']] + ((string) $image['alt'] === '' ? [] : ['accessibilityCaption' => $image['alt']]);

@@ -188,7 +188,7 @@ final readonly class Client implements RemovesArticles
         }
 
         if ($answer->status >= 400 && $answer->status < 500) {
-            throw AppleRefused::because(self::code($answer), $answer->status);
+            throw self::refusal($answer);
         }
 
         if ($answer->status < 200 || $answer->status >= 300) {
@@ -232,21 +232,26 @@ final readonly class Client implements RemovesArticles
         );
     }
 
-    /** Apple's own code for a refusal, which it sends in a list of errors. */
-    private static function code(HttpAnswer $answer): string
+    /** The first of the errors Apple lists: its code, its own words and where it is. */
+    private static function refusal(HttpAnswer $answer): AppleRefused
     {
         try {
-            $code = $answer->json()['errors'][0]['code'] ?? null;
+            $json = $answer->json();
         } catch (JsonException) {
-            $code = null;
+            $json = null;
         }
 
-        return is_string($code) && $code !== '' ? $code : match ($answer->status) {
+        $error = is_array($json) && is_array($json['errors'] ?? null) ? ($json['errors'][0] ?? null) : null;
+        $error = is_array($error) ? $error : [];
+        $path = is_array($error['keyPath'] ?? null) ? $error['keyPath'] : [];
+        $code = $error['code'] ?? null;
+
+        return AppleRefused::because(is_string($code) && $code !== '' ? $code : match ($answer->status) {
             401 => 'UNAUTHORIZED',
             403 => 'FORBIDDEN',
             404 => 'NOT_FOUND',
             default => 'HTTP_'.$answer->status,
-        };
+        }, $answer->status, is_string($error['message'] ?? null) ? $error['message'] : '', array_values(array_filter($path, fn (mixed $step): bool => is_string($step) || is_int($step))));
     }
 
     private static function wait(HttpAnswer $answer): int

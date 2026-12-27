@@ -45,6 +45,17 @@ final readonly class Html
     }
 
     /**
+     * Whether HTML holds nothing to read: only spaces, of any kind, and line
+     * breaks. Apple refuses a whole article for one component like that.
+     *
+     * @since 0.1.1
+     */
+    public static function blank(string $html): bool
+    {
+        return preg_match('/^[\s\p{Z}\x{200B}-\x{200D}\x{2060}\x{FEFF}]*$/u', strip_tags($html)) === 1;
+    }
+
+    /**
      * Words with their marks and links, and no block around them.
      *
      * @param  array<array-key, mixed>  $nodes
@@ -126,7 +137,7 @@ final readonly class Html
             $words = ($node['type'] ?? null) === 'paragraph';
             $piece = $words ? $this->inline((array) ($node['content'] ?? [])) : $this->flow([$node]);
 
-            if ($piece === '') {
+            if (self::blank($piece)) {
                 continue;
             }
 
@@ -145,20 +156,20 @@ final readonly class Html
     public function caption(mixed $caption): string
     {
         if (is_string($caption)) {
-            return self::lines($caption);
+            return self::blank(self::escape($caption)) ? '' : self::lines($caption);
         }
 
         return is_array($caption) ? $this->tight((array) ($caption['content'] ?? [])) : '';
     }
 
     /**
-     * A listing, exactly as written.
+     * A listing, exactly as written, or nothing when it is blank.
      *
      * @since 0.1.0
      */
     public function code(string $code): string
     {
-        return $code === '' ? '' : '<pre><code>'.self::escape($code).'</code></pre>';
+        return self::blank(self::escape($code)) ? '' : '<pre><code>'.self::escape($code).'</code></pre>';
     }
 
     /**
@@ -172,13 +183,14 @@ final readonly class Html
     }
 
     /**
-     * Something in a tag, or nothing when it is empty.
+     * Something in a tag, or nothing when there is nothing to read in it.
      *
      * @since 0.1.0
+     * @since 0.1.1 Takes spaces and line breaks alone for nothing.
      */
     public static function wrap(string $tag, string $html): string
     {
-        return $html === '' ? '' : "<{$tag}>{$html}</{$tag}>";
+        return self::blank($html) ? '' : "<{$tag}>{$html}</{$tag}>";
     }
 
     /** @param  array<array-key, mixed>  $items */
@@ -190,7 +202,7 @@ final readonly class Html
             $words = $this->tight((array) ($item['content'] ?? []));
             // Apple has no checkbox, so the tick is a character.
             $tick = ! $ticks ? '' : (($item['attrs']['checked'] ?? false) === true ? '☑ ' : '☐ ');
-            $html .= self::wrap('li', $words === '' ? '' : $tick.$words);
+            $html .= self::blank($words) ? '' : "<li>{$tick}{$words}</li>";
         }
 
         return $html;
@@ -200,6 +212,12 @@ final readonly class Html
     private function text(array $node): string
     {
         $html = self::escape((string) ($node['text'] ?? ''));
+
+        // A bold or linked space is still the space between two words, and nothing more.
+        if (self::blank($html)) {
+            return $html;
+        }
+
         $address = null;
 
         foreach ((array) ($node['marks'] ?? []) as $mark) {

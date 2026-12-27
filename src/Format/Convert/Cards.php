@@ -98,13 +98,19 @@ final readonly class Cards implements Converter
         $itemId = $attrs['contentId'] ?? null;
         $address = is_string($itemId) && $itemId !== '' ? $this->links->item($itemId) : $this->links->of((string) ($attrs['url'] ?? ''));
 
+        $label = trim((string) ($attrs['label'] ?? ''));
+
+        if ($address !== null && Html::blank(Html::escape($label))) {
+            return [];
+        }
+
         if ($address === null) {
             $leftOut->add('button');
 
             return [];
         }
 
-        return [['role' => 'link_button', 'text' => (string) ($attrs['label'] ?? ''), 'URL' => $address, 'layout' => 'text']];
+        return [['role' => 'link_button', 'text' => $label, 'URL' => $address, 'layout' => 'text']];
     }
 
     /**

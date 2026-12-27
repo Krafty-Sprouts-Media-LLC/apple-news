@@ -32,7 +32,7 @@ final class FakeApple
     /** @var list<array{article: array<string, mixed>, metadata: array<string, mixed>}> */
     public array $updates = [];
 
-    /** @var list<int|array{int, string}> what the next creates and updates get instead: a status, or one with Apple's code */
+    /** @var list<int|array{0: int, 1: string, 2?: string, 3?: list<string|int>}> what the next creates and updates get instead: a status, or one with Apple's code */
     public array $next = [];
 
     public function __construct(FakeOutbound $outbound)
@@ -99,9 +99,9 @@ final class FakeApple
     }
 
     /** @return array{status: int, body: array<string, mixed>} */
-    private function no(int $status, string $code): array
+    private function no(int $status, string $code, ?string $message = null, ?array $path = null): array
     {
-        return ['status' => $status, 'body' => ['errors' => [['code' => $code]]]];
+        return ['status' => $status, 'body' => ['errors' => [array_filter(['code' => $code, 'message' => $message, 'keyPath' => $path])]]];
     }
 
     /** @return array{article: array<string, mixed>, metadata: array<string, mixed>} */

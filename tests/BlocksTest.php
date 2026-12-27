@@ -187,3 +187,32 @@ it('sends media once it knows its address, and a picture from another site alrea
         ->and($components[4])->toMatchArray(['role' => 'photo', 'URL' => 'https://example.org/p.jpg'])
         ->and($this->leftOut->words())->toBe([]);
 });
+
+it('never sends a component with nothing to read in it, which Apple refuses the whole article for', function (array $block): void {
+    // Between two dividers, so it can't hide inside a neighbour's text.
+    $components = ($this->turn)([['type' => 'horizontalRule'], $block, ['type' => 'horizontalRule']]);
+
+    expect(array_column($components, 'role'))->toBe(['divider', 'divider']);
+})->with([
+    'a space' => [Doc::p(' ')],
+    'a non-breaking space' => [Doc::p("\u{00A0}")],
+    'a zero-width space' => [Doc::p("\u{200B}")],
+    'a line break' => [['type' => 'paragraph', 'content' => [['type' => 'hardBreak']]]],
+    'a bold space' => [Doc::p(Doc::t(' ', 'bold'))],
+    'a linked space' => [Doc::p(Doc::link(' ', 'https://example.org/'))],
+    'an empty heading' => [['type' => 'heading', 'attrs' => ['level' => 2], 'content' => [Doc::t("\u{00A0}")]]],
+    'an empty quote' => [['type' => 'blockquote', 'content' => [Doc::p(' ')]]],
+    'an empty list' => [Doc::list('bulletList', Doc::p(' '))],
+    'an empty callout' => [['type' => 'callout', 'attrs' => ['text' => ' ']]],
+    'empty code' => [['type' => 'snippet', 'attrs' => ['code' => "\n ", 'caption' => "\u{00A0}"]]],
+    'a button with no words' => [['type' => 'button', 'attrs' => ['label' => ' ', 'url' => 'https://example.org/']]],
+]);
+
+it('keeps the space between words when only the space is bold', function (): void {
+    expect(($this->turn)([Doc::p('one', Doc::t(' ', 'bold'), 'two')])[0]['text'])->toBe('<p>one two</p>');
+});
+
+it('leaves out a picture Apple cannot read, and lists it', function (string $address): void {
+    expect(($this->turn)([['type' => 'image', 'attrs' => ['source' => $address]]]))->toBe([])
+        ->and($this->leftOut->words())->toBe(['1 picture']);
+})->with(['https://example.org/logo.svg', 'https://example.org/p.AVIF?x=1', 'https://example.org/p.heic']);
