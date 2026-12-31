@@ -4,9 +4,9 @@
     "code": "apple-news",
     "label": "Publish to Apple News",
     "description": "Sends your articles to your Apple News channel and keeps them up to date. Early version: it can’t take articles down there yet, or send the pictures inside them.",
-    "version": "0.1.1",
+    "version": "0.1.2",
     "requires": {
-        "teme": "^1.36"
+        "teme": "^1.36 || ^2.0"
     },
     "plugin": "KraftySprouts\\AppleNews\\AppleNews",
     "license": "GPL-2.0-or-later",
