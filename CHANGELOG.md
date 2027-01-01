@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2 - 2027-01-01
+
+- Ready for Teme 5. It works on Teme 4 as before.
+
 ## 0.1.1 - 2026-12-27
 
 - A paragraph, heading, quote, list item, caption or button that holds only spaces or line breaks is no longer sent. Apple refuses a whole article for one.
